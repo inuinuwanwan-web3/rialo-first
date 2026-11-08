@@ -28,3 +28,19 @@ fn status_and_monitor_parse_errors_are_json_without_rpc() {
     let p=run(env!("CARGO_BIN_EXE_devnet_status"),&["--json"]);assert_eq!(p.status.code(),Some(2));assert_eq!(value(&p)["status"],"blocked");assert!(p.stderr.is_empty());
     let p=run(env!("CARGO_BIN_EXE_rialo-first"),&["--testnet-monitor","--address","bad","--json"]);assert_eq!(p.status.code(),Some(2));assert_eq!(value(&p)["network"],"testnet");assert_eq!(value(&p)["status"],"blocked");assert!(p.stderr.is_empty());
 }
+
+#[test]
+fn account_single_request_dry_run_is_explicit_and_compatible() {
+    let p=run(env!("CARGO_BIN_EXE_devnet_account"),&["--address",ADDRESS,"--bounded-http","--single-request","--json","--observation-metadata"]);
+    assert!(p.status.success());assert!(p.stderr.is_empty());let v=value(&p);
+    assert_eq!(v["status"],"unverified");assert_eq!(v["query_attempted"],false);
+    assert_eq!(v["transport"],"bounded_http");
+}
+#[test]
+fn account_single_request_rejects_unsafe_limits_before_execute() {
+    for tail in [vec!["--single-request"],vec!["--bounded-http","--single-request","--timeout-secs","11"],vec!["--bounded-http","--single-request","--max-body-bytes","1048577"]] {
+        let mut args=vec!["--address",ADDRESS,"--json","--execute"];args.extend(tail);
+        let p=run(env!("CARGO_BIN_EXE_devnet_account"),&args);assert_eq!(p.status.code(),Some(2));
+        assert!(p.stderr.is_empty());let v=value(&p);assert_eq!(v["status"],"blocked");assert_eq!(v["query_attempted"],false);
+    }
+}

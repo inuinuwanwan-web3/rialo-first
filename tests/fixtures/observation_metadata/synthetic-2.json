@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "network": "devnet",
+  "operation": "account_lookup",
+  "status": "success",
+  "context": {
+    "slot": 2
+  },
+  "data": {
+    "address": "11111111111111111111111111111111",
+    "account": {
+      "owner": "11111111111111111111111111111111",
+      "executable": false,
+      "balance_kelvin": 7,
+      "rent_epoch": 0,
+      "space": 0,
+      "data": {
+        "encoding": "base64",
+        "returned_bytes": 0,
+        "requested_offset": 0,
+        "requested_max_bytes": 4096
+      }
+    }
+  },
+  "error": null,
+  "transport": "bounded_http",
+  "http": null,
+  "query_attempted": true,
+  "verification": "not_asserted",
+  "source": {
+    "kind": "configured_rpc",
+    "endpoint": "http://devnet.rialo.io:4100",
+    "rpc_method": "getAccountInfo",
+    "transport": "bounded_http"
+  },
+  "observation_started_at_utc": "1970-01-01T00:00:03.000Z",
+  "observation_completed_at_utc": "1970-01-01T00:00:04.000Z",
+  "record_created_at_utc": "1970-01-01T00:00:05.000Z",
+  "timestamp_utc": "1970-01-01T00:00:05.000Z"
+}

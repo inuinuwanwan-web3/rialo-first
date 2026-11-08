@@ -1,0 +1,616 @@
+{
+  "date": "2026-11-08",
+  "recorded_at_utc": "2026-11-08T09:44:50.153678+00:00",
+  "assessment": "PARTIAL",
+  "selection_status": "FINAL_FOR_READ_ONLY_PROVIDER_VALIDATION",
+  "first_choice": "Backblaze B2 + Object Lock Compliance + version history",
+  "second_choice": "AWS S3 + Object Lock Compliance + Versioning",
+  "supersedes": "2026-11-08 prior AWS-first provider preference; no old report rewritten",
+  "production_use_allowed": false,
+  "independent_trust_root_established": false,
+  "selection_reason": "B2 provides documented Compliance/version/read APIs at a much smaller workload inside a persistent free storage allowance and free A/B/C calls, no card signup. Security is conditional, not stronger-than-AWS proof. R2 lacks required version contract/admin-resistant lock; Wasabi minimum costs are disproportionate.",
+  "providers": [
+    {
+      "name": "Backblaze B2",
+      "rank": 1,
+      "lock": "Governance/Compliance＋独立Legal Hold。期限前Compliance除去不可（B1）",
+      "versioning": "version保持、GetBucketVersioning/GetObject/ListObjectVersions等掲載（B5/B10）",
+      "overwrite_delete": "同名uploadは新version。旧保護版は期限内削除不可。新version/隠蔽/期限後削除は別問題",
+      "worm": "保持期間内の保護版についてDOCUMENTED、実環境UNVERIFIED",
+      "s3": "主要read APIあり。GetObjectAttributes及びIf-None-Match write強制の詳細UNKNOWN",
+      "readonly": "一般提供app keyをbucket限定、必要capabilitiesだけ。master/STSを前提にしない",
+      "credential": "標準app key ID/key、prefix/expiry、管理権限を別運用。実保存先未決定",
+      "free": "10GB storage、A/B/C API free、egress3x平均storage。account合算",
+      "minimum_charge": "少量で10GB内なら保存費0。最低file/保存期間料金なし。請求処理最小額はUNKNOWN",
+      "paid_storage": "6.95USD/TB/30days",
+      "egress": "3x月平均保存量まで無料、超過0.01USD/GB",
+      "card": "signup不要と公式表示。実適格性未実証",
+      "constraints": "retention最大3000日、account停止/提供者悪意は防御外。GetObjectLockConfigurationはBucket Access Logs対象外。write条件付き機能は導入前確認"
+    },
+    {
+      "name": "AWS S3",
+      "rank": 2,
+      "lock": "Object Lock Governance/Compliance/Legal Hold",
+      "versioning": "Object LockにVersioning必須、S3 API対応",
+      "overwrite_delete": "新版/markerは作成可能。Compliance版保護はrootにも期間内適用、account削除例外",
+      "worm": "DOCUMENTED / LIVE UNVERIFIED",
+      "s3": "基準API一式、GetObjectAttributesあり",
+      "readonly": "IAMでbucket/object ARN限定、GET/version/list/retentionだけ。初回はconfig readだけ",
+      "credential": "専用read role等、短命資格と管理者分離。今回は未取得",
+      "free": "新規credit/Free期間条件あり。既存account適用UNKNOWN、恒久無料ではない",
+      "minimum_charge": "usage従量。region/plan未指定の正確な最低請求UNKNOWN",
+      "paid_storage": "地域/storage classごとの公式価格。今回は数値未確定",
+      "egress": "地域/転送先/free allowance条件。今回具体額UNKNOWN",
+      "card": "公式最新FAQでは新規の多くは不要、追加本人確認で支払方法を要求する場合あり",
+      "constraints": "期限/credit失効後の課金、root account削除、提供者信頼、IAM保守"
+    },
+    {
+      "name": "Cloudflare R2",
+      "rank": null,
+      "lock": "Bucket Lockあり、管理者がrule削除可。S3 Compliance同等ではない",
+      "versioning": "GetBucketVersioning未対応、今回必須version契約不適合",
+      "overwrite_delete": "lock rule適用中は抑止。rule削除後の変更を防げない",
+      "worm": "今回のadmin-resistant要件にはNOT PROTECTED",
+      "s3": "GetObject/HeadObject対応、version/retention系の必要API適合不足",
+      "readonly": "Object Read only token、対象bucket限定",
+      "credential": "R2 token由来のAccess Key ID/Secret。実値なし",
+      "free": "standard10GBmonth/A1million/B10million/月、egress無料",
+      "minimum_charge": "free範囲では0、課金単位丸めあり",
+      "paid_storage": "0.015USD/GBmonth standard",
+      "egress": "直接egress無料。別機能料金は別",
+      "card": "UNKNOWN（subscription checkout必要は確認）",
+      "constraints": "独自Bucket LockをS3 Object Lockと誤認不可。今回非採用"
+    },
+    {
+      "name": "Wasabi",
+      "rank": null,
+      "lock": "S3 Object Lockと独自bucket Complianceが別機能。Legal Hold設定導線あり",
+      "versioning": "S3 Object LockにVersioning必須",
+      "overwrite_delete": "Object Lock期間中の保護。個別API/admin/account削除の完全条件はUNKNOWN",
+      "worm": "候補としてDOCUMENTED、詳細/実機未検証",
+      "s3": "一般S3互換。今回細部APIはUNKNOWN",
+      "readonly": "IAM相当read-only設計が必要。細かいpolicy未確認",
+      "credential": "Access keyを別管理する設計。実値なし",
+      "free": "trial30日/最大1TB、card不要。恒久無料なし",
+      "minimum_charge": "Pay-Go minimum1TB（Terms）、地域条件あり",
+      "paid_storage": "7.99USD/TBmonthから。minimum適用なら約95.88USD/yearから、税/region差等除外",
+      "egress": "広告上API/egress無料、適正利用制約の具体条件UNKNOWN",
+      "card": "trial不要、paidは支払方法必要",
+      "constraints": "小容量用途では最低量費用が不利。trial終了/保持期間中の契約義務要確認"
+    }
+  ],
+  "api_compatibility": [
+    {
+      "item": "endpoint",
+      "AWS": "bucket.s3.<region>.amazonaws.com 等、対象未確定",
+      "B2": "https://s3.<region>.backblazeb2.com（HTTPS）",
+      "R2": "https://<account>.r2.cloudflarestorage.com",
+      "Wasabi": "region endpoint、具体未確定"
+    },
+    {
+      "item": "region",
+      "AWS": "実bucket region",
+      "B2": "B2 account/bucketのregionを明示",
+      "R2": "auto",
+      "Wasabi": "実region UNKNOWN"
+    },
+    {
+      "item": "bucket",
+      "AWS": "専用private bucket",
+      "B2": "専用allPrivate bucket",
+      "R2": "R2 bucket",
+      "Wasabi": "専用bucket"
+    },
+    {
+      "item": "Versioning",
+      "AWS": "対応",
+      "B2": "GetBucketVersioning対応",
+      "R2": "未対応（公式table）",
+      "Wasabi": "Object Lock前提として必要"
+    },
+    {
+      "item": "Object Lock/retention",
+      "AWS": "対応",
+      "B2": "GetObjectLockConfiguration/Retention対応",
+      "R2": "独自Bucket Lock。S3契約不可",
+      "Wasabi": "対応、詳細API未確認"
+    },
+    {
+      "item": "ETag/checksum",
+      "AWS": "属性API対応。ETag!=app SHA256として扱う",
+      "B2": "正確なETag/checksum意味はUNKNOWN。app SHA256を維持",
+      "R2": "checksum機能あり。app SHA256を維持",
+      "Wasabi": "UNKNOWN、app SHA256を維持"
+    },
+    {
+      "item": "version ID",
+      "AWS": "対応",
+      "B2": "version読取/list API対応",
+      "R2": "必要なversion契約不適合",
+      "Wasabi": "versioningあり、詳細wire未確認"
+    },
+    {
+      "item": "GetObject",
+      "AWS": "対応",
+      "B2": "対応",
+      "R2": "対応",
+      "Wasabi": "一般S3互換、詳細未確認"
+    },
+    {
+      "item": "GetObjectAttributes",
+      "AWS": "対応（A4）",
+      "B2": "UNKNOWN：公開対応一覧に記載なし",
+      "R2": "UNKNOWN",
+      "Wasabi": "UNKNOWN"
+    },
+    {
+      "item": "GetObjectRetention",
+      "AWS": "対応",
+      "B2": "対応（B5/B6）",
+      "R2": "UNKNOWN/今回契約不適合",
+      "Wasabi": "UNKNOWN"
+    },
+    {
+      "item": "GetObjectLegalHold",
+      "AWS": "対応",
+      "B2": "対応（B5/B6）",
+      "R2": "UNKNOWN/今回契約不適合",
+      "Wasabi": "設定機能あり、read API詳細UNKNOWN"
+    },
+    {
+      "item": "ListObjectVersions",
+      "AWS": "対応",
+      "B2": "対応（B5）",
+      "R2": "今回必要version機能不適合",
+      "Wasabi": "UNKNOWN"
+    },
+    {
+      "item": "HeadObject",
+      "AWS": "対応",
+      "B2": "対応（B5）",
+      "R2": "対応",
+      "Wasabi": "一般S3互換、詳細未確認"
+    },
+    {
+      "item": "credential scope",
+      "AWS": "IAM action/resource/条件",
+      "B2": "app key capabilities＋bucket/prefix/期限。AWS IAM文字列はそのまま使えない",
+      "R2": "bucket限定token",
+      "Wasabi": "細粒度条件UNKNOWN"
+    }
+  ],
+  "security_matrix": [
+    {
+      "id": "A",
+      "attack": "WSL全体の復元",
+      "B2": "PARTIAL",
+      "AWS": "PARTIAL",
+      "R2": "PARTIAL",
+      "Wasabi": "PARTIAL",
+      "scope": "remote最新状態・正しいlive readerが維持される条件。実復元未検証"
+    },
+    {
+      "id": "B",
+      "attack": "Windows保存領域復元",
+      "B2": "PARTIAL",
+      "AWS": "PARTIAL",
+      "R2": "PARTIAL",
+      "Wasabi": "PARTIAL",
+      "scope": "同上。TLS/独立管理の検証前"
+    },
+    {
+      "id": "C",
+      "attack": "Registry/Checkpoint/local Anchor同時復元",
+      "B2": "PARTIAL",
+      "AWS": "PARTIAL",
+      "R2": "PARTIAL",
+      "Wasabi": "PARTIAL",
+      "scope": "remoteの最新version/履歴と照合するreaderが必要。クラウドだけで自動検出しない"
+    },
+    {
+      "id": "D",
+      "attack": "local credential復元",
+      "B2": "PARTIAL",
+      "AWS": "PARTIAL",
+      "R2": "PARTIAL",
+      "Wasabi": "PARTIAL",
+      "scope": "提供者側の失効/expiryが維持されれば古いkeyを拒否する設計。実失効試験未実施"
+    },
+    {
+      "id": "E",
+      "attack": "Provider credential漏えい",
+      "B2": "PARTIAL",
+      "AWS": "PARTIAL",
+      "R2": "PARTIAL",
+      "Wasabi": "PARTIAL",
+      "scope": "最小read keyなら書込不可。write/admin漏えいは新規不正追記・停止・費用増等。lockだけでは不十分"
+    },
+    {
+      "id": "F",
+      "attack": "Provider account管理者改ざん",
+      "B2": "PARTIAL",
+      "AWS": "PARTIAL",
+      "R2": "NOT PROTECTED",
+      "Wasabi": "PARTIAL",
+      "scope": "B2/AWS/Wasabiは保持版の範囲で条件付き。R2はlock rule削除可。account削除/提供者自身の不正やlatest選択は別"
+    },
+    {
+      "id": "G",
+      "attack": "Provider障害/停止",
+      "B2": "NOT PROTECTED",
+      "AWS": "NOT PROTECTED",
+      "R2": "NOT PROTECTED",
+      "Wasabi": "NOT PROTECTED",
+      "scope": "可用性を守る保証なし。設計はfail-closed停止で安全側へ。実停止耐性未検証"
+    },
+    {
+      "id": "H",
+      "attack": "旧Anchor response再利用",
+      "B2": "PARTIAL",
+      "AWS": "PARTIAL",
+      "R2": "PARTIAL",
+      "Wasabi": "PARTIAL",
+      "scope": "新しいrequest、version/digest/履歴、独立witnessを照合。整合した古いProvider世界は単独で証明不能"
+    }
+  ],
+  "security_scope": "All matrices are documentation/design evaluation, not live proof. No VERIFIED physical rollback defense. Provider administrator and provider operator are not equivalent; trusted origin/latest witness remain assumptions.",
+  "cost_estimate": {
+    "currency": "USD",
+    "anchor_bytes_upper_bound": 1024,
+    "updates_year": 8760,
+    "reads_year": 8760,
+    "objects_at_year_end": 8760,
+    "peak_anchor_bytes": 8970240,
+    "peak_anchor_decimal_MB": 8.97024,
+    "peak_anchor_MiB": 8.5546875,
+    "average_operations_per_month_each": 730.0,
+    "monthly_anchor_egress_bytes": 747520.0,
+    "first_month_average_anchor_storage_bytes": 373760.0,
+    "first_month_free_egress_3x_bytes": 1121280.0,
+    "estimated_monthly_storage_usd": 0,
+    "estimated_annual_storage_usd": 0,
+    "estimated_monthly_core_api_usd": 0,
+    "estimated_annual_core_api_usd": 0,
+    "estimated_monthly_minimal_anchor_egress_usd": 0,
+    "estimated_annual_minimal_anchor_egress_usd": 0,
+    "assumptions": [
+      "1KB is conservatively bounded by1024bytes",
+      "one retained immutable object/version per hourly update, rolling1year; no compounding full-history payload",
+      "account total storage stays under10GB free",
+      "only A/B/C APIs, no Class D event notification/paid add-on",
+      "24 small latest object reads/day; first month egress <=3x even this small average storage",
+      "metadata scans, independent audit storage, server/tool hosting and taxes/FX are excluded",
+      "full ListObjectVersions every hour can add material metadata egress; must measure and separately budget",
+      "free tier/prices may change; checked_date2026-11-08; actual account eligibility unverified"
+    ]
+  },
+  "official_sources": [
+    {
+      "id": "B1",
+      "url": "https://www.backblaze.com/docs/en/cloud-storage-object-lock",
+      "section": "Retention Settings and Legal Hold",
+      "finding": "Compliance期限前の設定除去不可、延長は認可に依存。Legal Hold独立。1〜3000日。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "B2",
+      "url": "https://www.backblaze.com/cloud-storage/pricing",
+      "section": "B2 / pricing models / billed",
+      "finding": "first10GB無料、6.95USD/TB/30days、最低fileサイズ/保存期間料金なし、3x平均保存量egress無料、超過0.01USD/GB。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "B3",
+      "url": "https://www.backblaze.com/cloud-storage/transaction-pricing",
+      "section": "Class A/B/C/D",
+      "finding": "A/B/C API無料、ObjectLock config GETはClass B。Class Dのevent notificationは別枠。storage紹介文に旧0.005USD/GB残存があり計算には使わない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "B4",
+      "url": "https://www.backblaze.com/sign-up/cloud-storage",
+      "section": "Get Started Free",
+      "finding": "No credit card required。登録/適格性は実行確認していない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "B5",
+      "url": "https://www.backblaze.com/docs/cloud-storage-api-operations",
+      "section": "S3-Compatible API operations",
+      "finding": "GetBucketVersioning/GetObjectLockConfiguration/GetObject/GetObjectRetention/GetObjectLegalHold/ListObjectVersions/HeadObjectを掲載。GetObjectAttributesは確認できずUNKNOWN。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "B6",
+      "url": "https://www.backblaze.com/docs/cloud-storage-s3-compatible-app-keys",
+      "section": "Application key capability mapping",
+      "finding": "readBucketRetentions→GetObjectLockConfiguration、readFileRetentions/LegalHolds等の個別capability。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "B7",
+      "url": "https://www.backblaze.com/docs/cloud-storage-application-keys",
+      "section": "Standard keys / bucket restrictions / expiration",
+      "finding": "bucket/prefix/期限付きkey。masterとは別管理、deleteによる失効。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "B8",
+      "url": "https://www.backblaze.com/docs/cloud-storage-map-iam-policies-and-s3-acls-to-backblaze-b2-access-controls",
+      "section": "Application keys vs IAM / common patterns",
+      "finding": "一般提供はcapability app key。S3 endpoint https://s3.<region>.backblazeb2.com、keyID/keyをS3 credentialsに対応。master不可。IAM/STSは限定enterprise向け。writeKeysは高権限。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "B9",
+      "url": "https://www.backblaze.com/apidocs/s3-get-object-lock-configuration",
+      "section": "GET / AWS Signature",
+      "finding": "1 GETのURLと認証を確認。PARAMS欄のversioning表記はURLのobject-lockと矛盾するためURL/操作名を採用し、SDKの正しいoperationを使う。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "B10",
+      "url": "https://www.backblaze.com/apidocs/s3-get-bucket-versioning",
+      "section": "Example response",
+      "finding": "Enabled XMLを掲載。実bucket state未確認。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "B11",
+      "url": "https://www.backblaze.com/docs/cloud-storage-configure-audit-and-access-logging",
+      "section": "Logging scope / immutable archive",
+      "finding": "GetObjectLockConfigurationはBucket Access Logs対象外。初回はclient側証拠が必要。独立不変監査先は別設計。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "B12",
+      "url": "https://www.backblaze.com/docs/cloud-storage-enable-object-lock-or-a-legal-hold-on-an-existing-bucket",
+      "section": "Enable Object Lock",
+      "finding": "既存bucketでも有効化可能。Enabledだけでimmutableにはならずdefault retentionが必要。今回設定しない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "B13",
+      "url": "https://www.backblaze.com/docs/cloud-storage-call-the-s3-compatible-api",
+      "section": "HTTPS / addressing",
+      "finding": "HTTPSのみ。path-style/virtual-host型addressingに対応。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "A1",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+      "section": "Versioning / Compliance / Legal hold / delete markers",
+      "finding": "Compliance保護は版単位、rootにも期間内保護。account削除例外、新版/markerは別。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "A2",
+      "url": "https://aws.amazon.com/s3/pricing/",
+      "section": "Pricing / Free Tier",
+      "finding": "storage/request/transfer等の従量費用。地域・無料資格未定の単価はUNKNOWN。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "A3",
+      "url": "https://aws.amazon.com/free/free-tier-faqs/",
+      "section": "Payment method / Free plan / credit expiry",
+      "finding": "新規の多くは支払方法不要、追加確認の場合あり。新規Free/creditは期間条件、既存accountは対象外の場合。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "A4",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObjectAttributes.html",
+      "section": "GetObjectAttributes",
+      "finding": "AWSではChecksum/ETag/サイズ等の属性APIあり。clientは未使用、ETagをapp SHA256の代用にしない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "R1",
+      "url": "https://developers.cloudflare.com/r2/buckets/bucket-locks/",
+      "section": "Rules / Remove bucket lock rules",
+      "finding": "Bucket Lockは上書き/削除を抑止するが管理者はruleを削除可能。Compliance版保護と同一ではない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "R2",
+      "url": "https://developers.cloudflare.com/r2/api/s3/api/",
+      "section": "Bucket region / operations",
+      "finding": "region auto。GetBucketVersioning未対応。GetObject/HeadObject対応。Retention/LegalHold/versionsの今回必須S3 APIは確認できず契約不適合。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "R3",
+      "url": "https://developers.cloudflare.com/r2/pricing/",
+      "section": "Standard / Free tier",
+      "finding": "standard0.015USD/GBmonth、A4.50USD/million、B0.36USD/million。free10GBmonth/A1million/B10million、egress無料。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "R4",
+      "url": "https://developers.cloudflare.com/r2/api/tokens/",
+      "section": "Permissions / endpoints",
+      "finding": "Object Read only tokenをbucket限定可。account endpointを使用。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "R5",
+      "url": "https://developers.cloudflare.com/r2/get-started/",
+      "section": "Before you begin",
+      "finding": "R2 subscriptionのcheckout必要。card必須かは今回確定できずUNKNOWN。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "W1",
+      "url": "https://wasabi.com/pricing",
+      "section": "Pay as You Go",
+      "finding": "7.99USD/TBmonthから。API/egress無料広告には運用条件あり。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "W2",
+      "url": "https://wasabi.com/product-terms",
+      "section": "Pay as You Go / trials",
+      "finding": "1TB minimumに関する契約条件。個別地域・最低保存期間等は最終見積要。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "W3",
+      "url": "https://docs.wasabi.com/v1/docs/signing-up-for-wasabi",
+      "section": "Signing up",
+      "finding": "30日/最大1TBのtrial、card不要。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "W4",
+      "url": "https://docs.wasabi.com/docs/immutability-compliance-and-object-locking",
+      "section": "Compliance vs Object Lock",
+      "finding": "独自bucket ComplianceとS3 Object Lockを混同しない。Object LockにはVersioning、bucket作成時の有効化が必要。",
+      "checked_date": "2026-11-08"
+    }
+  ],
+  "source_conflicts": [
+    "B2 transaction pricing intro retains0.005USD/GB while pricing current6.95USD/TB; use current main pricing and free quota, not stale intro",
+    "AWS signup/free eligibility changed October2026 per currentFAQ; do not repeat unconditional card requirement or assume old12month free credit",
+    "B2 GetObjectLockConfiguration docs PARAMS label versioning differs from actual ?object-lock URL; use documented operation/SDK method, validate before actual execution"
+  ],
+  "client_status": {
+    "existing_client": "scripts/anchor_provider_client_dev.py:70; synthetic-only, no network/signer/backend",
+    "requires_b2_profile": "AWS IAM strings must map to B2 capabilities; endpoint/region/app key handling and full response parser must be added later",
+    "actual_identifiers": "Current parser admits fixture-* only; cannot feed real key/version/request IDs unchanged",
+    "GetObjectAttributes": "Not required for first read; B2 support UNKNOWN, use documented HeadObject/retention operations for future equivalent evidence",
+    "conditional_writes": "B2 If-None-Match conditional write support/strong enforcement not confirmed in retrieved docs; write integration stays blocked until official confirmation or explicit design revision, no safety relaxation",
+    "ETag": "Do not substitute provider ETag for retained application SHA256",
+    "aws_cli_available_locally": false,
+    "timeout_available": "/usr/bin/timeout",
+    "long_term_capacity": "Existing Mock has64-version/128-event/1MiB caps. The requested8760-object/year estimate is a cost estimate only, not proof current Mock/client can operate one year. Live full-history pagination/compaction/independent latest-state evidence needs separate design without weakening limits."
+  },
+  "before_live_checklist": [
+    {
+      "item": "Provider決定",
+      "status": "DONE",
+      "requirement": "Backblaze B2、第二AWS S3。以前のAWS第一候補を今回の公式比較で更新"
+    },
+    {
+      "item": "account",
+      "status": "NOT CREATED/UNKNOWN",
+      "requirement": "B2 signupはcard不要。既存account/資格未照会。作成は別承認"
+    },
+    {
+      "item": "bucket",
+      "status": "UNSET",
+      "requirement": "private専用bucket、地域固定、本番dataを入れない。作成別承認"
+    },
+    {
+      "item": "versioning",
+      "status": "DOCUMENTED/UNVERIFIED",
+      "requirement": "B2 GetBucketVersioningのEnabled例。実状態は別の承認済みreadで確認"
+    },
+    {
+      "item": "Object Lock",
+      "status": "UNSET",
+      "requirement": "EnabledだけでなくCompliance default retention設定。不可逆/長期費用を承認後に設定"
+    },
+    {
+      "item": "retention",
+      "status": "UNSET",
+      "requirement": "要求のrolling1年を基準に、正確なDays/Yearsとbackup復元horizonを決める。無断で実設定しない"
+    },
+    {
+      "item": "初回read key",
+      "status": "UNSET",
+      "requirement": "対象bucket限定standard key、readBucketRetentionsだけを候補。S3 master key不可。作成は別管理者/別承認"
+    },
+    {
+      "item": "full reader key",
+      "status": "UNSET",
+      "requirement": "必要に応じlistFiles/readFiles/readFileRetentions/readFileLegalHolds/readBucketRetentions等をbucket/prefix限定。初回には不要な権限を付けない"
+    },
+    {
+      "item": "writer key",
+      "status": "UNSET",
+      "requirement": "writeFiles等の必要範囲のみ、deleteFiles/bypassGovernance/writeKeys/retention変更等を除外。NativeのwriteFilesはhide操作も含むため版隠蔽はreaderで検出"
+    },
+    {
+      "item": "credential保管",
+      "status": "UNSET",
+      "requirement": "read keyの明示供給、管理/master/key発行権限をWSL/Windows backupから分離。git/fixture/log/argvへsecretを出さない"
+    },
+    {
+      "item": "test object",
+      "status": "NOT CREATED",
+      "requirement": "初回config readにはobject不要。後続read-back用の<=1KB合成Anchorは別承認で作成"
+    },
+    {
+      "item": "audit",
+      "status": "PARTIAL",
+      "requirement": "B2 Bucket Access LogsはObjectLock config GETを記録しない。client request/response ID/UTC/HTTP/statusの証拠保存計画が必要"
+    },
+    {
+      "item": "single read enforcement",
+      "status": "NOT READY",
+      "requirement": "固定endpoint、HTTP総数1、total10s/connect3/read3/body1MiB/retry0/redirect禁止を満たすrunnerが必要"
+    },
+    {
+      "item": "cost/free eligibility",
+      "status": "CONDITIONAL",
+      "requirement": "本構成は公式無料条件に収まるが実account残枠・region/terms未確認"
+    },
+    {
+      "item": "approval",
+      "status": "REQUIRED LATER",
+      "requirement": "account/bucket/key/lock/retention作成は各別承認。初回はconfig GET1回だけの具体承認"
+    },
+    {
+      "item": "production",
+      "status": "BLOCKED",
+      "requirement": "production_use_allowed=falseを維持。今回の選定はconsumer接続許可でない"
+    }
+  ],
+  "prepared_command": {
+    "template": "# 未実行の参考テンプレート。資格情報は引数やログへ書かない。\n# 固定B2 keyの専用profileのみ。SSO/role/credential_process等の追加通信は禁止。\nAWS_MAX_ATTEMPTS=1 AWS_RETRY_MODE=standard AWS_EC2_METADATA_DISABLED=true AWS_PAGER=\"\" \\\n  timeout --signal=KILL 10s \\\n  aws --profile rialo-b2-anchor-ro \\\n    --region '<B2_REGION>' \\\n    --endpoint-url 'https://s3.<B2_REGION>.backblazeb2.com' \\\n    --cli-connect-timeout 3 --cli-read-timeout 3 --no-cli-pager \\\n    s3api get-object-lock-configuration --bucket '<ISOLATED_BUCKET>'\n",
+    "executed": false,
+    "status": "REFERENCE_ONLY_NOT_A_BOUNDED_ONE_SHOT_IMPLEMENTATION",
+    "limitations": [
+      "aws executable not installed locally",
+      "CLI total retries option alone does not prove absence of SDK redirect/probe/additional auth requests",
+      "CLI snippet does not enforce1MiB raw HTTP body cap",
+      "must review/implement bounded runner before approval; no auto install now"
+    ],
+    "requested_business_operation": "S3 GetObjectLockConfiguration GET only",
+    "minimum_key_capability": "readBucketRetentions scoped to isolated bucket",
+    "max_real_http_requests_required": 1,
+    "no_writes": true
+  },
+  "tests": {
+    "baseline_passed": 687,
+    "baseline_failed": 0,
+    "baseline_ignored": 6,
+    "source": "docs/cdk-readonly-anchor-provider-contract-results-2026-11-08.json:provider_client_preflight_dev_run",
+    "rerun_this_phase": false,
+    "new_tests": 0,
+    "reason": "No code changes; official specification comparison only"
+  },
+  "files_added": [
+    "docs/cdk-readonly-provider-final-selection-2026-11-08.md",
+    "docs/cdk-readonly-provider-final-selection-results-2026-11-08.json"
+  ],
+  "existing_files_modified": 0,
+  "safety": {
+    "provider_api_requests": 0,
+    "public_documentation_only": true,
+    "external_accounts_created": 0,
+    "credentials_read_or_created": 0,
+    "buckets_created": 0,
+    "lock_or_retention_changes": 0,
+    "tpm_operations": 0,
+    "devnet_requests": 0,
+    "production_consumer_calls": 0,
+    "git_commit_push": 0,
+    "notion_writes": 0
+  },
+  "final_answers": {
+    "more_generic_mock_needed": "NO. Keep tested contracts; next work is provider-specific bounded read implementation/configuration and approval, not generic Mock expansion.",
+    "advance_to_real_validation": "YES after listed setup/reader/cost/approval gates; not executable or authorized now.",
+    "free_first_choice_validation": "YES under documented B2 free limits and account conditions; no-card signup advertised. Actual eligibility and ability to set up target remain untested."
+  }
+}

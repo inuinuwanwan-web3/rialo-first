@@ -1,0 +1,17 @@
+{
+  "mock_policy_id": "mock-source-fixture-v1",
+  "scope": "offline_mock_only",
+  "source_id": "mock-rialo-source-v1",
+  "revision": 1,
+  "valid_from_utc": "1970-01-01T00:00:00.000Z",
+  "valid_until_utc": "1970-01-01T00:00:20.000Z",
+  "network": "devnet",
+  "method": "getAccountInfo",
+  "target": "11111111111111111111111111111111",
+  "accepted_data_policies": [
+    "synthetic-v1",
+    "synthetic-v2"
+  ],
+  "authentication_scheme": "OUT_OF_BAND_SIMULATION_ONLY",
+  "production_use_allowed": false
+}

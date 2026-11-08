@@ -1,0 +1,269 @@
+{
+  "assessment": "PASS",
+  "scope": "Offline synthetic source/audit/recovery diagnosis/dedup/health safeguards; not production readiness or automatic recovery availability.",
+  "isolation": {
+    "mechanism": "Linux seccomp",
+    "denied_syscalls": [
+      "socket",
+      "connect",
+      "bind",
+      "listen",
+      "accept",
+      "accept4",
+      "io_uring_setup",
+      "io_uring_enter",
+      "io_uring_register"
+    ],
+    "socket_probes": "IPv4/IPv6/Unix EPERM",
+    "socketpair_policy": "anonymous AF_UNIX local IPC only",
+    "verified": true
+  },
+  "new_unit_passed": 29,
+  "new_unit_failed": 0,
+  "ignored_child_driver": 1,
+  "new_cli_passed": 10,
+  "new_cli_failed": 0,
+  "cases": [
+    {
+      "case": "run_and_durable_audit",
+      "result": "PASS",
+      "status": "complete",
+      "exit": 0
+    },
+    {
+      "case": "reused_id",
+      "result": "PASS",
+      "status": "duplicate_id",
+      "exit": 2
+    },
+    {
+      "case": "same_bytes_new_id",
+      "result": "PASS",
+      "status": "rejected",
+      "exit": 2
+    },
+    {
+      "case": "fresh_inspection",
+      "result": "PASS",
+      "status": "inspected",
+      "exit": 0
+    },
+    {
+      "case": "update_overdue",
+      "result": "PASS",
+      "status": "inspected",
+      "exit": 0
+    },
+    {
+      "case": "newer_observation",
+      "result": "PASS",
+      "status": "complete",
+      "exit": 0
+    },
+    {
+      "case": "old_observation_not_replayed",
+      "result": "PASS",
+      "status": "rejected",
+      "exit": 2
+    },
+    {
+      "case": "clock_regression",
+      "result": "PASS",
+      "status": "rejected",
+      "exit": 2
+    },
+    {
+      "case": "invalid_input_audited",
+      "result": "PASS",
+      "status": "rejected",
+      "exit": 2
+    },
+    {
+      "case": "missing_arguments_denied",
+      "result": "PASS",
+      "status": "rejected",
+      "exit": 2
+    }
+  ],
+  "existing_passed": 225,
+  "existing_failed": 0,
+  "forced_termination_cases": 10,
+  "network_communications": 0,
+  "production_services_changed": 0,
+  "recovery": {
+    "operation": "inspect existing audit/data and classify; no auto cleanup, rollback or consumer replay",
+    "data_stages": "pending file presence => incomplete_staging; matching data without durable save result => published_durability_unconfirmed; saved stage => committed",
+    "consumer_stages": "consumer_started without durable completion => UNKNOWN, even if process may have completed analysis",
+    "pending_audit": "Any pre-existing pending audit blocks further runs until explicit operator resolution; partial audit is not accepted as committed success",
+    "forced_kill_boundaries": [
+      "data_stage_created",
+      "data_partial_write",
+      "data_before_fsync",
+      "data_before_rename",
+      "data_after_rename",
+      "audit_partial:save_started",
+      "before_consumer",
+      "after_consumer",
+      "audit_partial:complete",
+      "audit_committed:complete"
+    ],
+    "limitations": [
+      "Safe diagnosis/halt only; no operator resolution/archival/resume command implemented.",
+      "SIGKILL tests are not real disk power-loss, fsync hardware or arbitrary service-restart qualification.",
+      "A run can commit data without completing analysis; no exactly-once side-effect guarantee."
+    ]
+  },
+  "audit_security": "Private file/lock + atomic checksum-protected ledger. Unkeyed checksum is not authentication; rehash or coordinated rollback by same-UID attacker is not prevented.",
+  "source_authentication": "UNVERIFIED",
+  "production_use_allowed": false,
+  "date": "2026-11-08",
+  "source_refs": {
+    "run": "examples/support/audited_observation_save.rs:222",
+    "inspect": "examples/support/audited_observation_save.rs:500",
+    "audit_write": "examples/support/audited_observation_save.rs:171",
+    "load_check": "examples/support/audited_observation_save.rs:69",
+    "stage_machine": "examples/support/audited_observation_save.rs:259",
+    "locking": "examples/support/audited_observation_save.rs:140",
+    "capacity": "examples/support/audited_observation_save.rs:18",
+    "save_hook": "examples/support/safe_observation_save.rs:214",
+    "crash_tests": "tests/audited_observation_save.rs:308",
+    "child_test": "tests/audited_observation_save.rs:283"
+  },
+  "files": {
+    "added": [
+      "examples/cdk_audited_observation.rs",
+      "examples/support/audited_observation_save.rs",
+      "tests/audited_observation_save.rs",
+      "scripts/test_audited_observation_save.py",
+      "docs/cdk-readonly-audited-observation-save-2026-11-08.md",
+      "docs/cdk-readonly-audited-observation-save-results-2026-11-08.json"
+    ],
+    "modified": [
+      "examples/support/safe_observation_save.rs"
+    ]
+  },
+  "existing_change": "Expose crate-local secure filesystem/publication helpers and add no-op-by-default checkpoints/split staging writes. Existing saver/consumer semantics regression-tested; analysis logic unchanged.",
+  "new_entry": "Optional cdk_audited_observation run/inspect. No producer, daemon or Agent launched. Existing flat stores are not automatically adopted/migrated.",
+  "layout": {
+    "root": "explicit pre-existing dedicated owned0700 directory",
+    "root_files": [
+      ".observation.lock",
+      "audit.json",
+      ".audit.pending"
+    ],
+    "data_subdirectory": [
+      "data/observation.json",
+      "data/.observation.lock",
+      "data/.observation.pending"
+    ]
+  },
+  "trust_model": {
+    "content_integrity": "Pinned synthetic policy SHA256 plus existing shape/source/address/network/time validation",
+    "identity": "Only synthetic-v1/v2 repository fixture producer/method/target declarations are accepted",
+    "authentication": "UNVERIFIED",
+    "production_use_allowed": false,
+    "input_self_assertion_is_authentication": false,
+    "credentials_created": false
+  },
+  "audit": {
+    "fields": [
+      "unique audit execution run_id",
+      "requested_run_id",
+      "actual run_time_utc",
+      "caller evaluated_at_utc",
+      "actual saved_at_utc",
+      "consumer_started_at_utc",
+      "input_sha256",
+      "expected and validated network/target",
+      "policy_id",
+      "producer_id",
+      "acquisition_method",
+      "acquisition_completed_at_utc",
+      "validation/save/consumer stages",
+      "reason",
+      "UNVERIFIED source authentication"
+    ],
+    "commit": "private0600 create-new pending, fsync, readback, atomic rename, directory fsync under exclusive root lock",
+    "write_failure": "No successful run result. After consumer outcome but before durable audit completion, result is UNKNOWN and retry blocked.",
+    "invalid_startup": "Invalid ID/store/lock/capacity errors fail before durable entry and are not represented as successfully audited runs. No raw input or environment secrets echoed.",
+    "duplicate_requested_id": "Audited rejection entry with reserved internal sys-denied-sequence execution ID; original logical run is not replayed.",
+    "tamper_scope": "Checksum detects mismatches; checks stages/IDs/sequence and data attribution detect some inconsistency/one-sided rollback. No signature/MAC/external anchor: same-UID rehash, coordinated rollback or complete store deletion not prevented."
+  },
+  "state_machine": [
+    "intent",
+    "validated",
+    "save_started",
+    "saved",
+    "consumer_started",
+    "complete or rejected/duplicate/blocked"
+  ],
+  "dedup": {
+    "keys": [
+      "caller logical requested_run_id per store",
+      "SHA256 of exact accepted fixture bytes per store, with validated network/target/policy association"
+    ],
+    "semantic_reformatting": "Only pinned exact fixture bytes accepted; reformatting/alternate raw JSON is rejected rather than treated as a new trusted source.",
+    "retention": "No time expiry/automatic eviction. Records retained until explicit external archive/reset; none implemented. Technical cap128 records, then fail closed.",
+    "parallel": "Root exclusive lock held through consumer and audit completion; busy attempts rejected.",
+    "uncertain_prior": "Any nonterminal audit run blocks new automatic work. Failed/started consumer digest is not automatically retried.",
+    "not_guaranteed": "Not global across stores, store deletion or bypass callers; not exactly-once."
+  },
+  "health": {
+    "entry": "inspect only; no background polling/notification",
+    "threshold": "explicit max-age-ms, test7000 only; no production threshold introduced",
+    "clock_axes": "Freshness uses observation completion and caller now; saved_at/run_time never refresh source age. Source/clock authentication unverified.",
+    "outcomes": [
+      "fresh",
+      "stale with update_status overdue",
+      "unknown for invalid/future/unrecognized/inconsistent data"
+    ],
+    "stopped_meaning": "Overdue data can indicate stopped updates; it is not independent proof the producer process has stopped.",
+    "clock_regression": "Compared with previous valid caller evaluation times; rejects backwards evaluation for new runs."
+  },
+  "test_totals": {
+    "new_unit_success": 29,
+    "new_cli_success": 10,
+    "new_total_success": 39,
+    "new_failures": 0,
+    "existing_success": 225,
+    "existing_failures": 0,
+    "total_success": 264,
+    "total_failures": 0,
+    "forced_kills_included_in_unit": 10,
+    "ignored_child_driver": 1,
+    "child_driver_note": "Ignored only in normal suite; invoked by each controlled kill test, not counted as an extra success."
+  },
+  "preservation": {
+    "unchanged_existing_files": 327,
+    "known_modified_helper": "examples/support/safe_observation_save.rs",
+    "unrelated_uncommitted_changes_preserved": true,
+    "production_data_not_touched": true,
+    "service_operations": 0
+  },
+  "safety": {
+    "new_rpc_http": 0,
+    "wallet_signature_transfer": 0,
+    "production_agent_connection": 0,
+    "agp_telegram_service_operations": 0,
+    "production_settings_changes": 0,
+    "github_notion_writes": 0,
+    "new_external_dependencies": 0,
+    "new_production_credentials": 0
+  },
+  "production_ready": false,
+  "remaining": [
+    "Authenticated producer identity/trust and audit external anchoring/owner policy.",
+    "Explicit manual resolution for uncertain work, audit archival/capacity lifecycle and idempotency contract.",
+    "Use-case freshness/clock synchronization/skew policy and scheduled health evaluation.",
+    "Live storage power-loss/filesystem/concurrent unrelated writers and long-running recovery availability qualification."
+  ],
+  "next_priority": "Specify the authenticated source/audit owner and manual uncertain-state resolution/archive contract before allowing any production connection or automatic retry.",
+  "account_investigation": "PAUSED_UNKNOWN unchanged",
+  "implementation_hashes": {
+    "examples/cdk_audited_observation.rs": "9eb5d3c5333022aa59174549c65842a319f71be2e61a1434c91d3bebb953c535",
+    "examples/support/audited_observation_save.rs": "bbf3e1588cbab415bcf37a33f617ce46733131f3b0ee377077fda7742b81a22c",
+    "tests/audited_observation_save.rs": "0b49f2fac1b6c835e99128129fadd627381df6c8eef0c4600c1da097c15fea56",
+    "scripts/test_audited_observation_save.py": "ea18bb5c65c41663a2b75571252633a8c60a949973d5015f5d2416c9d1152b98",
+    "examples/support/safe_observation_save.rs": "fad0a884149119b826ac1eaccdcbbe99f8f48ca14406f1c4578522c4da6d078f"
+  }
+}

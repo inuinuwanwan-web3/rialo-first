@@ -1,0 +1,758 @@
+{
+  "date": "2026-11-08",
+  "assessment": "PARTIAL",
+  "production_use_allowed": false,
+  "source_authentication": "UNVERIFIED",
+  "independent_production_anchor_secured": false,
+  "conclusion": "Windows TPM2.0 and protection API metadata confirmed; operational independent rollback-resistant trust baseline remains UNVERIFIED. Production connection denied.",
+  "environment": {
+    "linux_distribution": "Ubuntu24.04.4 LTS",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "wsl_config": {
+      "systemd": true,
+      "default_user": "pc"
+    },
+    "linux_tpm": {
+      "tpm0": false,
+      "tpmrm0": false,
+      "class_entries": [],
+      "tpm2_getcap_installed": false
+    },
+    "windows_metadata_probe": {
+      "windows": {
+        "caption": "Microsoft Windows 11 Pro",
+        "version": "10.0.26300",
+        "build": "26300"
+      },
+      "windows_version_from_wsl": "10.0.26300.9818",
+      "wsl_package_version": "2.7.12.0",
+      "wsl_default_distro": "Ubuntu-24.04",
+      "wsl_default_version": 2,
+      "wsl_numeric_extraction": "PowerShell native-output labels were encoding-corrupted; NUL stripping retained ASCII version and distro identifiers. No new Windows launch performed for correction.",
+      "windows_process_already_elevated": true,
+      "commands_present": {
+        "Get-Tpm": true,
+        "Get-TpmEndorsementKeyInfo": true,
+        "Get-PnpDevice": true,
+        "Get-WinEvent": true,
+        "Get-CimInstance": true,
+        "cmdkey.exe": true,
+        "wevtutil.exe": true
+      },
+      "dpapi_type_available": true,
+      "credential_manager_library_present": true,
+      "security_devices": [
+        {
+          "Status": "OK",
+          "FriendlyName": "Trusted Platform Module 2.0",
+          "Class": "SecurityDevices"
+        }
+      ],
+      "application_log": {
+        "LogName": "Application",
+        "IsEnabled": true,
+        "LogMode": 0,
+        "MaximumSizeInBytes": 20971520,
+        "IsClassicLog": true
+      },
+      "eventlog_service": "Running",
+      "tpm_command_executed": false,
+      "dpapi_protect_unprotect_executed": false,
+      "credentials_enumerated_or_read": false,
+      "log_messages_read": false,
+      "nonadmin_access_tested": false
+    },
+    "storage_candidates": {
+      "windows_mount_visible": true,
+      "same_device_as_repository": false,
+      "findmnt_target_fstype": "/mnt/c 9p",
+      "windows_acl_verified": false,
+      "snapshot_independence_verified": false
+    }
+  },
+  "probe_limitations": {
+    "initial_sandbox_attempt": "WSL UtilBindVsockAnyPort socket failed1",
+    "retry": "same read-only capability category outside sandbox, approved execution; no Windows RunAs/UAC/new privilege acquisition",
+    "inherited_windows_token": "already elevated; standard-user capability UNKNOWN",
+    "nonadmin_windows_test": false,
+    "actual_nv_counter_test": false,
+    "dpapi_roundtrip_test": false,
+    "credentials_read_or_written": false,
+    "event_log_payload_read": false,
+    "reboot_restore_tests": false
+  },
+  "comparison": [
+    {
+      "id": "A",
+      "method": "TPM 2.0",
+      "wsl_access": "PARTIAL: Windows PnPでTPM2.0 Status OK。Linux TPM deviceなし。Windows metadata interopは成功。NV/TBS利用はUNKNOWN",
+      "cost": "既存TPMの認識まで追加サービス契約なし。NV利用条件/開発保守費は未確認",
+      "additional_software": "Windows bridge/adapterが必要候補。tpm2-toolsは未導入で自動取得しない",
+      "admin": "metadataは取得済みだが既存token elevated。NV provisioning/authorizationの権限要件はUNKNOWN、必要なら本タスク範囲外",
+      "reboot": "NVは永続counter候補。実counter/再起動未試験",
+      "joint_rollback": "物理的に独立した最新NVと状態digestを結合できれば候補。現在未実装/未証明",
+      "whole_windows_restore": "物理NVがimage外で維持される場合は候補。vTPM/clear/resetを含めUNKNOWN",
+      "same_privilege_limit": "host管理者のclear/reset/NV再作成、broker侵害、vTPM snapshot。reset時に新規trustへ自動復帰させない契約が必要",
+      "difficulty": "高",
+      "operations": "NV権限、counter+digest binding、reset/移行/故障時fail-closed"
+    },
+    {
+      "id": "B",
+      "method": "Windows DPAPI",
+      "wsl_access": "PARTIAL: System.Security.Cryptography.ProtectedData型の存在をWindowsで確認。Protect/Unprotect実行なし",
+      "cost": "Windows標準API。追加サービスは未利用、開発保守費別",
+      "additional_software": "WSLから呼ぶbridgeが必要。System.Security assemblyは既存",
+      "admin": "user-scope APIがあるが非管理者sessionでの実行は未検証。設定変更/管理権限取得なし",
+      "reboot": "ciphertextと対応user/machine keyが保持されれば通常再利用可能。今回未試験",
+      "joint_rollback": "単独では防げない。旧ciphertextも正しいデータとして復号可能",
+      "whole_windows_restore": "単調最新性の保証なし。旧blob/関連profile復元に対する防御未成立",
+      "same_privilege_limit": "同scopeで復号/再保護できる主体に対する独立counterではない",
+      "difficulty": "暗号化だけなら低〜中、rollback防御は別途高",
+      "operations": "scope/ユーザー移行/鍵喪失の運用。暗号化を最新性へ昇格しない"
+    },
+    {
+      "id": "C",
+      "method": "Windows Credential Manager",
+      "wsl_access": "PARTIAL: cmdkey.exeとAdvapi32.dllの存在確認。CredRead/Write/Enumerateは実行せず実利用UNKNOWN",
+      "cost": "Windows標準機能。追加サービスは未利用、開発保守費別",
+      "additional_software": "専用bridge/保存契約が必要。既存cmdkeyはある",
+      "admin": "通常user credential scopeがあるが今回非管理者で未検証。資格情報は一切操作しない",
+      "reboot": "Persistの選択で異なる。LOCAL_MACHINE等は後続sessionに保持する仕様、実験なし",
+      "joint_rollback": "単独では単調性なし。保存できることと旧state拒否は別",
+      "whole_windows_restore": "旧credential/profile/backupからの復元耐性は未証明",
+      "same_privilege_limit": "同user scopeからの読取/更新/削除を独立管理主体と扱えない",
+      "difficulty": "中、rollback対応は別途必要",
+      "operations": "namespace/権限/backup/失効。既存secretへ流用しない"
+    },
+    {
+      "id": "D",
+      "method": "Windowsイベントログ",
+      "wsl_access": "VERIFIED metadata only: Get-WinEvent -ListLog Applicationに成功。メッセージ本文は読まない",
+      "cost": "既存Windows機能。外部固定/保管先の料金はUNKNOWN",
+      "additional_software": "API clientは候補。新provider/source/転送先の設定は今回は行わない",
+      "admin": "Application metadataは既存elevated tokenで取得。非管理者ACL/書込/clear権限未検証。Security logは別権限",
+      "reboot": "通常ディスク保持、今回再起動未試験。現設定Circular20MiBで永続無限履歴ではない",
+      "joint_rollback": "同じWindowsのログは外部固定ではない。削除/循環/古いログ復元への保証なし",
+      "whole_windows_restore": "保証なし。restore方式やログbackupを含む評価未実施",
+      "same_privilege_limit": "Clear/Write権限や管理者を考慮する必要。イベントID/RecordIdだけを不変counterにしない",
+      "difficulty": "中、強い外部固定は高",
+      "operations": "retention/overflow/forwarding/ACL/監査異常時停止"
+    },
+    {
+      "id": "E",
+      "method": "Windows側の別ディレクトリ",
+      "wsl_access": "VERIFIED visibility: /mnt/cは別deviceの9p mount。保存/ACL試験は行わない",
+      "cost": "既存ディスク範囲の候補。容量・backup運用費別",
+      "additional_software": "保存adapter/必要なら別権限broker。既存安全保存はLinux専用で、そのままDrvFsへ適用する保証なし",
+      "admin": "既存user directoryの可視性のみ。安全な権限分離の新設は未実施/要別承認",
+      "reboot": "通常disk保持、今回未試験",
+      "joint_rollback": "WSL VHDだけの復元に対する分離候補。ただのdirectoryでは同権限改ざんを防げない",
+      "whole_windows_restore": "Windowsを含むimage/backup復元には保護なし",
+      "same_privilege_limit": "同user/管理者が両領域を書き換えれば独立信頼にならない",
+      "difficulty": "保存だけなら低、保護境界の確立は中〜高",
+      "operations": "ACL/owner/atomicity/fsync相当/backup範囲/削除管理"
+    },
+    {
+      "id": "F",
+      "method": "外部の信頼済みAnchor",
+      "wsl_access": "UNKNOWN: 対象authority/接続/認証は未登録・未検証。今回は外部Anchorへ通信しない",
+      "cost": "無料可否UNKNOWN。サービス/管理主体を先に選定する必要",
+      "additional_software": "認証済みclient/最新性・CAS・失効adapterが必要",
+      "admin": "client自体に管理者を要しない構成は候補だが実構成UNKNOWN",
+      "reboot": "外部authorityが保持する契約なら候補、未実証",
+      "joint_rollback": "同PCのrollbackから独立したauthorityが最新headを保持し、freshに認証取得できる場合に有効",
+      "whole_windows_restore": "PC外で最新headが保持される設計は候補。実耐性UNKNOWN",
+      "same_privilege_limit": "local credential窃取/authority操作権限/古い応答replay、authority自身のrollback",
+      "difficulty": "高（trust契約/認証仕様次第）",
+      "operations": "別管理主体、可用性、freshness、audit、失効・障害時拒否"
+    },
+    {
+      "id": "G",
+      "method": "署名付きチェックポイント",
+      "wsl_access": "UNKNOWN: authority/trust key/形式未確定。署名/鍵作成は実施しない",
+      "cost": "選定なし。実鍵保護/発行運用が無料とは断定しない",
+      "additional_software": "検証client/公開trust root/最新head authorityが必要",
+      "admin": "公開証拠検証自体と鍵保護/provisioningは別。実権限要件UNKNOWN",
+      "reboot": "署名bytesは保存可能だが、最新性は別途保持が必要",
+      "joint_rollback": "署名単独では防げない。正しく署名された古いcheckpointも有効",
+      "whole_windows_restore": "署名だけでは保護なし。外部の最新head又は保護counterが必要",
+      "same_privilege_limit": "valid old proof replay、信頼root差替え、鍵/発行元侵害",
+      "difficulty": "高（canonical format/鍵失効/最新性）",
+      "operations": "公開root配布、sequence/freshness、発行と失効、鍵侵害対応"
+    }
+  ],
+  "attack_model": [
+    {
+      "id": 1,
+      "attack": "Registryのみ巻き戻し",
+      "status": "VERIFIED",
+      "scope": "隔離Mockで検出済み。既存registryと現在witness不一致で拒否",
+      "evidence": "tests/mock_rollback_guard.rs::registry_only_rollback; tests/persistent_mock_registry.rs::old_registry_rollback_detected"
+    },
+    {
+      "id": 2,
+      "attack": "チェックポイントのみ巻き戻し",
+      "status": "VERIFIED",
+      "scope": "隔離Mockで検出済み。現在Registryとの不一致を拒否",
+      "evidence": "tests/mock_rollback_guard.rs::witness_only_rollback"
+    },
+    {
+      "id": 3,
+      "attack": "Registryとチェックポイントの同時巻き戻し",
+      "status": "PARTIAL",
+      "scope": "最新Mock Anchorを親memoryに保持する間だけ検出。本番永続Anchorは未確保",
+      "evidence": "tests/mock_rollback_guard.rs::simultaneous_rollback_detected_with_retained_anchor"
+    },
+    {
+      "id": 4,
+      "attack": "Anchorも含めた同時巻き戻し",
+      "status": "NOT PROTECTED",
+      "scope": "旧Anchor+整合旧pairの再利用は受理されることをMockで確認",
+      "evidence": "tests/mock_rollback_guard.rs::anchor_and_storage_rollback_together_remain_undetectable"
+    },
+    {
+      "id": 5,
+      "attack": "Windows復元ポイントによる巻き戻し",
+      "status": "UNKNOWN",
+      "scope": "実System Restore未実行。標準System Restoreはpersonal filesを戻さない説明であり全disk rollbackと同義ではない。採用先の復元範囲未確認",
+      "evidence": "MS8 System Restore overview; no restore experiments"
+    },
+    {
+      "id": 6,
+      "attack": "WSL仮想ディスク全体の復元",
+      "status": "UNKNOWN",
+      "scope": "実VHD復元未実施。Windows別mountは分離候補だが復元範囲/ACL未証明。Mock Anchorは親process喪失に耐えない",
+      "evidence": "local /mnt/c separate device; MS9 WSL export/import; Mock anchor memory-only"
+    },
+    {
+      "id": 7,
+      "attack": "同一ユーザー権限による改ざん",
+      "status": "NOT PROTECTED",
+      "scope": "現実装は全state再登録/legacy bypassに未対応。Windows同userのAPI権限とACLは今回未実測",
+      "evidence": "tests/mock_rollback_guard.rs::reenrollment_after_anchor_loss_is_not_safe_recovery; legacy_unguarded_path_can_bypass_retained_anchor"
+    },
+    {
+      "id": 8,
+      "attack": "管理者権限による改ざん",
+      "status": "NOT PROTECTED",
+      "scope": "管理者から隔離されたauthorityを現実装は持たない。Windows改ざん実験は行っていない",
+      "evidence": "Mock memory/同PC file trust model; existing Windows token elevated; no protected authority configured"
+    }
+  ],
+  "primary_sources": [
+    {
+      "id": "MS1",
+      "url": "https://learn.microsoft.com/en-us/windows/dev-environment/wsl-interop",
+      "section": "Command-line interop",
+      "finding": "Windows実行ファイルをWSLから起動できる仕様。今回の成功は管理者tokenを継承したmetadata照会であり、非管理者API利用の証明ではない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "MS2",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata",
+      "section": "Description / flags / Remarks",
+      "finding": "ユーザー/マシンscopeの暗号化保護。古い正しいciphertextの再利用防止とは別。今回はAPI型の存在だけ確認し暗号化/復号を実行していない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "MS3",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credreadw",
+      "section": "Description / Requirements",
+      "finding": "current tokenのlogon sessionに結び付いたcredential setを読むAPI。今回既存資格情報を読んでいない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "MS4",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw",
+      "section": "Persist",
+      "finding": "session/local-machine/enterpriseで保持範囲が異なる。永続性は単調性を意味しない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "MS5",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/tbs/tpm-base-services-portal",
+      "section": "Purpose",
+      "finding": "Windows TBSはTPM accessを仲介する機能。現在のNV counter権限・reset耐性はこの説明だけで確定しない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "MS6",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/tbs/nf-tbs-tbsi_getdeviceinfo",
+      "section": "Description / Return value",
+      "finding": "TPM version取得のread-only API候補。今回このAPIは呼び出していない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "MS11",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/trustedplatformmodule/get-tpm?view=windowsserver2025-ps",
+      "section": "Outputs",
+      "finding": "TPM情報cmdletにはOwnerAuth等も含まれる。今回Get-Tpmは存在のみ照会し実行しない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "MS10",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/set-event-log-security-locally-or-via-group-policy",
+      "section": "Summary",
+      "finding": "イベントログはRead/Write/Clearの権限を持つ。設定変更はしない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "MS7",
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.eventing.reader.eventlogmode?view=windowsdesktop-9.0",
+      "section": "Fields: Circular = 0",
+      "finding": "観測したApplication LogMode=0は循環型。外部固定された単調Anchorとは扱わない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "MS8",
+      "url": "https://support.microsoft.com/en-us/windows/experience/backup-recovery/system-restore",
+      "section": "System Restore overview",
+      "finding": "通常のSystem Restoreはsystem files/Windows registry/settings/programsを戻し、personal filesへ影響しない説明。完全ディスクimage復元と混同しない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "MS9",
+      "url": "https://learn.microsoft.com/en-us/windows/wsl/basic-commands",
+      "section": "Export a distribution / Import a distribution",
+      "finding": "WSL snapshotのexport/import機能。実行していない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "TPM1",
+      "url": "https://tpm2-tools.readthedocs.io/en/latest/man/tpm2_nvincrement.1/",
+      "section": "Description / authorization options",
+      "finding": "NV counterを増加するツール仕様。Windowsでこのcounterが利用可能との証明ではない。ツール実行/インストールなし。",
+      "checked_date": "2026-11-08"
+    }
+  ],
+  "regression": {
+    "assessment": "PARTIAL",
+    "scope": "OFFLINE_TEST_PARENT_MEMORY_ONLY",
+    "new_passed": 27,
+    "new_failed": 0,
+    "existing_passed": 380,
+    "existing_failed": 0,
+    "total_passed": 407,
+    "total_failed": 0,
+    "new_case_names": [
+      "acknowledging_forged_extension_is_not_authentication",
+      "advance_cannot_accept_old_backup",
+      "anchor_and_storage_rollback_together_remain_undetectable",
+      "audit_deleted_rejected_locally",
+      "audit_history_rollback_detected",
+      "audit_time_rewrite_with_rehash_detected",
+      "child_crash_retains_parent_anchor_and_requires_recovery_ack",
+      "concurrent_writer_blocked_while_guard_runs",
+      "forged_revision_with_rehashed_witness_detected",
+      "guard_receives_same_loaded_snapshot_and_blocks_consumer",
+      "identical_file_replacement_is_semantically_indistinguishable",
+      "incomplete_update_blocks_guard_and_recovery_requires_ack",
+      "invalid_revision_without_rehash_rejected_locally",
+      "legacy_unguarded_path_can_bypass_retained_anchor",
+      "matching_anchor_still_enforces_revocation",
+      "missing_anchor_denies_and_audits",
+      "normal_guarded_pipeline",
+      "normal_update_requires_explicit_acknowledgement",
+      "reenrollment_after_anchor_loss_is_not_safe_recovery",
+      "registry_file_swapped_after_open",
+      "registry_only_rollback",
+      "rejected_anchor_audit_failure_never_consumer",
+      "revocation_removed_at_same_height_detected",
+      "revoked_source_resurrection_detected",
+      "same_revision_different_history_extension_denied",
+      "simultaneous_rollback_detected_with_retained_anchor",
+      "witness_only_rollback"
+    ],
+    "ignored_child_driver": 1,
+    "new_controlled_child_kills": 1,
+    "isolation": {
+      "mechanism": "Linux seccomp",
+      "denied_syscalls": [
+        "socket",
+        "connect",
+        "bind",
+        "listen",
+        "accept",
+        "accept4",
+        "io_uring_setup",
+        "io_uring_enter",
+        "io_uring_register"
+      ],
+      "socket_probes": "IPv4/IPv6/Unix EPERM",
+      "socketpair_policy": "anonymous AF_UNIX local IPC only",
+      "verified": true
+    },
+    "production_use_allowed": false,
+    "independent_production_anchor_verified": false,
+    "source_authentication": "UNVERIFIED",
+    "existing_result": {
+      "assessment": "PARTIAL; local offline implementation PASS, coordinated data+witness rollback unprotected",
+      "scope": "OFFLINE_MOCK_ONLY",
+      "new_passed": 46,
+      "new_failed": 0,
+      "existing_passed": 334,
+      "existing_failed": 0,
+      "total_passed": 380,
+      "total_failed": 0,
+      "ignored_child_driver": 1,
+      "new_actual_sigkill_checkpoints": 21,
+      "new_cross_process_restart_children": 4,
+      "isolation": {
+        "mechanism": "Linux seccomp",
+        "denied_syscalls": [
+          "socket",
+          "connect",
+          "bind",
+          "listen",
+          "accept",
+          "accept4",
+          "io_uring_setup",
+          "io_uring_enter",
+          "io_uring_register"
+        ],
+        "socket_probes": "IPv4/IPv6/Unix EPERM",
+        "socketpair_policy": "anonymous AF_UNIX local IPC only",
+        "verified": true
+      },
+      "new_case_names": [
+        "acknowledged_revoke_survives_interruption",
+        "active_lock_refuses_parallel_open",
+        "actual_sigkill_at_all_write_boundaries",
+        "audit_capacity_fail_closed",
+        "audit_save_failure_preserves_old",
+        "audit_tampering_detected",
+        "clock_rollback_denied",
+        "coordinated_rollback_is_outside_local_guarantee",
+        "corruption_after_open_never_consumer",
+        "directory_permissions_rejected",
+        "duplicate_registration",
+        "empty_registry_denies",
+        "expired_registration_denied",
+        "file_permissions_rejected",
+        "hardlink_rejected",
+        "interrupted_revoke_never_implicitly_retries",
+        "invalid_recovery_time_preserves_evidence",
+        "invalid_registration",
+        "invalid_time_preserves_state",
+        "malformed_transaction_cannot_recover",
+        "management_audit_is_canonical_state",
+        "management_conflict",
+        "missing_state_not_bootstrapped",
+        "old_evidence_after_update",
+        "old_registry_rollback_detected",
+        "old_witness_rollback_detected",
+        "parallel_updates_one_wins",
+        "path_traversal_rejected",
+        "persisted_registration_metadata_is_bound",
+        "real_process_exit_restart_preserves_revocation",
+        "recovery_not_needed_no_changes",
+        "register_reload_and_analyze",
+        "registry_corruption_blocks_reload",
+        "rejected_registry_update_preserves_consumer_data",
+        "revision_rollback_denied",
+        "revoke_reload_and_deny",
+        "revoked_cannot_reregister",
+        "revoked_cannot_update",
+        "separate_witness_required",
+        "stale_denied",
+        "symlink_data_rejected",
+        "symlink_directory_rejected",
+        "symlink_pending_cannot_recover",
+        "tampered_data_denied",
+        "update_reload",
+        "witness_corruption"
+      ],
+      "production_use_allowed": false,
+      "source_authentication": "UNVERIFIED",
+      "devnet_requests": 0,
+      "existing_result": {
+        "assessment": "PASS_OFFLINE_MOCK_ONLY",
+        "isolation": {
+          "mechanism": "Linux seccomp",
+          "denied_syscalls": [
+            "socket",
+            "connect",
+            "bind",
+            "listen",
+            "accept",
+            "accept4",
+            "io_uring_setup",
+            "io_uring_enter",
+            "io_uring_register"
+          ],
+          "socket_probes": "IPv4/IPv6/Unix EPERM",
+          "socketpair_policy": "anonymous AF_UNIX local IPC only",
+          "verified": true
+        },
+        "new_passed": 32,
+        "new_failed": 0,
+        "existing_passed": 302,
+        "existing_failed": 0,
+        "total_passed": 334,
+        "total_failed": 0,
+        "production_use_allowed": false,
+        "real_authentication_verified": false,
+        "devnet_requests": 0,
+        "new_case_names": [
+          "address_mismatch",
+          "audit_failure_never_success",
+          "authentication_failure",
+          "authentication_unknown",
+          "duplicate_input_not_forwarded",
+          "duplicate_registration",
+          "duplicate_registration_fields",
+          "empty_registry_denies_and_audits",
+          "expected_address_mismatch",
+          "expired",
+          "forged_policy",
+          "freshness_boundary",
+          "freshness_recomputed_on_reuse",
+          "future",
+          "invalid_clock",
+          "invalid_registration",
+          "malformed",
+          "method_mismatch",
+          "network_mismatch",
+          "old_revision",
+          "oversized_registration",
+          "pre_epoch_time_rejected",
+          "revoke_requires_monotonic_revision",
+          "revoked_even_with_new_revision",
+          "self_claim_and_hash_do_not_authenticate",
+          "stale",
+          "successful_pipeline_and_separate_guarantees",
+          "tampered",
+          "unknown_freshness",
+          "unknown_revocation",
+          "unknown_source",
+          "validity_boundary"
+        ],
+        "existing_result": {
+          "assessment": "PASS for offline Mock implementation",
+          "scope": "OFFLINE_MOCK_ONLY; official real-source authentication UNKNOWN",
+          "isolation": {
+            "mechanism": "Linux seccomp",
+            "denied_syscalls": [
+              "socket",
+              "connect",
+              "bind",
+              "listen",
+              "accept",
+              "accept4",
+              "io_uring_setup",
+              "io_uring_enter",
+              "io_uring_register"
+            ],
+            "socket_probes": "IPv4/IPv6/Unix EPERM",
+            "socketpair_policy": "anonymous AF_UNIX local IPC only",
+            "verified": true
+          },
+          "new_unit_passed": 22,
+          "new_unit_failed": 0,
+          "ignored_child_driver": 1,
+          "new_cli_passed": 16,
+          "new_cli_failed": 0,
+          "cases": [
+            {
+              "case": "normal_mock_source",
+              "result": "PASS",
+              "status": "complete",
+              "reason": "analysis_and_audit_complete",
+              "mock_authentication": "SIMULATED_SUCCESS",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "duplicate_input",
+              "result": "PASS",
+              "status": "rejected",
+              "reason": "input_already_attempted",
+              "mock_authentication": "SIMULATED_SUCCESS",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "newer_synthetic_observation",
+              "result": "PASS",
+              "status": "complete",
+              "reason": "analysis_and_audit_complete",
+              "mock_authentication": "SIMULATED_SUCCESS",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "unregistered_source",
+              "result": "PASS",
+              "status": "rejected",
+              "reason": "mock_source_unregistered",
+              "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "authentication_failed",
+              "result": "PASS",
+              "status": "rejected",
+              "reason": "mock_authentication_failed",
+              "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "authentication_unknown",
+              "result": "PASS",
+              "status": "rejected",
+              "reason": "mock_authentication_unknown",
+              "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "tampered",
+              "result": "PASS",
+              "status": "rejected",
+              "reason": "mock_payload_binding_mismatch",
+              "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "malformed",
+              "result": "PASS",
+              "status": "rejected",
+              "reason": "invalid_json",
+              "mock_authentication": "SIMULATED_SUCCESS",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "unknown_freshness",
+              "result": "PASS",
+              "status": "rejected",
+              "reason": "not_completed_observation",
+              "mock_authentication": "SIMULATED_SUCCESS",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "self_claim_not_authentication",
+              "result": "PASS",
+              "status": "rejected",
+              "reason": "mock_authentication_failed",
+              "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "stale",
+              "result": "PASS",
+              "status": "rejected",
+              "reason": "age_limit_exceeded",
+              "mock_authentication": "SIMULATED_SUCCESS",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "future_time",
+              "result": "PASS",
+              "status": "rejected",
+              "reason": "future_timestamp",
+              "mock_authentication": "SIMULATED_SUCCESS",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "expired_policy",
+              "result": "PASS",
+              "status": "rejected",
+              "reason": "mock_policy_expired",
+              "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "unknown_scenario",
+              "result": "PASS",
+              "status": "rejected",
+              "reason": "invalid_arguments",
+              "mock_authentication": null,
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "invalid_clock",
+              "result": "PASS",
+              "status": "rejected",
+              "reason": "mock_invalid_evaluation_time",
+              "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+              "real_authentication_verified": false,
+              "production_use_allowed": false
+            },
+            {
+              "case": "missing_arguments",
+              "result": "PASS",
+              "status": "rejected",
+              "production_use_allowed": false
+            }
+          ],
+          "existing_passed": 264,
+          "existing_failed": 0,
+          "new_controlled_child_kills": 1,
+          "existing_controlled_child_kills": 10,
+          "new_rpc_http": 0,
+          "production_service_operations": 0,
+          "real_authentication_verified": false,
+          "production_use_allowed": false,
+          "trust_scope": "Compiled test source registry and typed simulated peer outcome separate from JSON; no real proof verification, key material, network transport or production registry."
+        }
+      }
+    },
+    "limitations": [
+      "anchor loss/rollback/re-enrollment",
+      "legacy Registry API bypass",
+      "explicit advance is not authenticated administration",
+      "identical-content replacement is indistinguishable"
+    ]
+  },
+  "test_summary": {
+    "new_tests_added": 0,
+    "existing_passed": 407,
+    "existing_failed": 0,
+    "total_passed": 407,
+    "total_failed": 0
+  },
+  "files_added": [
+    "docs/cdk-readonly-windows-wsl-independent-anchor-2026-11-08.md",
+    "docs/cdk-readonly-windows-wsl-independent-anchor-results-2026-11-08.json"
+  ],
+  "existing_files_changed": [],
+  "preservation": {
+    "baseline_files": 360,
+    "hash_mismatches": 0,
+    "preexisting_git_changes_preserved": true
+  },
+  "safety": {
+    "devnet_requests": 0,
+    "tpm_initialization_key_generation_nv_commands": 0,
+    "private_key_signing_transfer_operations": 0,
+    "credential_operations": 0,
+    "protected_storage_writes": 0,
+    "windows_settings_changes": 0,
+    "admin_privilege_acquisition_operations": 0,
+    "already_elevated_token_observed": true,
+    "service_or_pc_restart_operations": 0,
+    "agp_telegram_latch_operations": 0,
+    "production_agent_connections": 0,
+    "commits_pushes_notion_writes": 0,
+    "public_document_browsing": true,
+    "offline_tests_network_denied": true,
+    "automatic_os_process_audit_cache_side_effects_not_monitored": true
+  },
+  "recommendation": "External independently administered fresh anchor is first conceptual option for whole-PC/admin attacker; no provider available/selected yet. Windows TPM2.0 is a second conditional local candidate; NV capability and reset protection UNKNOWN. DPAPI/Credential Manager/event log/plain Windows directory alone are not monotonic authorities.",
+  "next_minimum_work": {
+    "contract_review": "0.5-1 person-day after information available",
+    "offline_provider_contract_fixture_tests": "1-2 person-days after authority selected; reuse existing guard, no duplicate Mock",
+    "optional_standard_user_readonly_tbs_review": "0.5-1 person-day; no privilege acquisition or TPM write",
+    "production_implementation_estimate": "UNKNOWN until authority/auth/NV contract specified"
+  }
+}

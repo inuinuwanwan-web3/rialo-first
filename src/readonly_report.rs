@@ -20,6 +20,8 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
+pub mod observation;
+
 pub const SCHEMA_VERSION: &str = "1.0";
 pub const MAX_JSON_BYTES: usize = 1024 * 1024;
 pub const MAX_ENTRIES: usize = 256;
@@ -122,6 +124,7 @@ impl Failure {
                 http_status: Some(*status),
             },
             AccountError::InvalidInput | AccountError::MethodNotAllowed => Self::blocked(),
+            AccountError::RequestLimit => Self::fixed(Status::Blocked, "request_limit"),
         }
     }
     pub fn error(error: &(dyn std::error::Error + 'static)) -> Self {
@@ -167,6 +170,8 @@ pub struct Report {
     query_attempted: bool,
     /// Query outcome is not an implementation-test or online-certification PASS.
     verification: &'static str,
+    #[serde(flatten, skip_serializing_if = "Option::is_none")]
+    observation: Option<observation::Metadata>,
 }
 impl Report {
     fn new(
@@ -193,6 +198,7 @@ impl Report {
             http: None,
             query_attempted: attempted,
             verification: "not_asserted",
+            observation: None,
         })
     }
     pub fn failure(

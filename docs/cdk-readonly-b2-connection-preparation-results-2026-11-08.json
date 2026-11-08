@@ -1,0 +1,496 @@
+{
+  "date": "2026-11-08",
+  "recorded_at_utc": "2026-11-08T10:07:06.519385+00:00",
+  "assessment": "PARTIAL",
+  "design_preparation": "COMPLETED_WITH_EXPLICIT_GATES",
+  "live_execution_ready": false,
+  "production_use_allowed": false,
+  "independent_trust_root_established": false,
+  "official_specification": [
+    {
+      "id": 1,
+      "item": "Object Lock",
+      "status": "DOCUMENTED",
+      "sources": "S1/S7",
+      "condition": "bucket有効化だけでなくretention設定が必要"
+    },
+    {
+      "id": 2,
+      "item": "Compliance Mode",
+      "status": "DOCUMENTED",
+      "sources": "S1",
+      "condition": "保護済み版の期間内除去不可。provider自体の不正を証明したわけではない"
+    },
+    {
+      "id": 3,
+      "item": "Legal Hold",
+      "status": "DOCUMENTED",
+      "sources": "S1",
+      "condition": "期限なし、retentionとは独立。今回設定しない"
+    },
+    {
+      "id": 4,
+      "item": "version/file version取得",
+      "status": "DOCUMENTED",
+      "sources": "S2/S6",
+      "condition": "B2はversion保持、default keep all versions。実bucket未確認"
+    },
+    {
+      "id": 5,
+      "item": "S3 Compatible API",
+      "status": "DOCUMENTED",
+      "sources": "S2/S3/S8",
+      "condition": "全部のAWS仕様と同一とは仮定しない"
+    },
+    {
+      "id": 6,
+      "item": "GetObject",
+      "status": "DOCUMENTED",
+      "sources": "S2/S3",
+      "condition": "readFiles。version ID指定を基本とする"
+    },
+    {
+      "id": 7,
+      "item": "HeadObject",
+      "status": "DOCUMENTED",
+      "sources": "S2/S3",
+      "condition": "readFiles。空bucketでは対象objectがない"
+    },
+    {
+      "id": 8,
+      "item": "GetObjectRetention",
+      "status": "DOCUMENTED",
+      "sources": "S2/S3",
+      "condition": "readFileRetentions"
+    },
+    {
+      "id": 9,
+      "item": "GetObjectLegalHold",
+      "status": "DOCUMENTED",
+      "sources": "S2/S3",
+      "condition": "readFileLegalHolds"
+    },
+    {
+      "id": 10,
+      "item": "ListObjectVersions",
+      "status": "DOCUMENTED",
+      "sources": "S2/S3",
+      "condition": "listFiles、key prefixを絞る。初回permission probeと完全履歴証明を区別"
+    },
+    {
+      "id": 11,
+      "item": "GetObjectLockConfiguration",
+      "status": "DOCUMENTED",
+      "sources": "S3/S10",
+      "condition": "readBucketRetentions"
+    },
+    {
+      "id": 12,
+      "item": "最小capabilities",
+      "status": "DOCUMENTED",
+      "sources": "S3/S5",
+      "condition": "操作別の下表。実key未作成"
+    },
+    {
+      "id": 13,
+      "item": "bucket限定",
+      "status": "DOCUMENTED",
+      "sources": "S4",
+      "condition": "対象1bucketだけ。All/listAllBucketNamesは不要"
+    },
+    {
+      "id": 14,
+      "item": "read-only key作成",
+      "status": "DOCUMENTED_WITH_GAP",
+      "sources": "S4/S11",
+      "condition": "GUI Read Onlyは可能。retention系の実付与は確認が必要"
+    },
+    {
+      "id": 15,
+      "item": "Lock付きbucket作成条件",
+      "status": "DOCUMENTED",
+      "sources": "S6/S7",
+      "condition": "新規/既存どちらも対応、空private検証bucketを推奨"
+    },
+    {
+      "id": 16,
+      "item": "retention設定",
+      "status": "DOCUMENTED",
+      "sources": "S7",
+      "condition": "GUI日数1〜3000。この設計の1日検証と本番1年を混同しない"
+    },
+    {
+      "id": 17,
+      "item": "無料枠",
+      "status": "DOCUMENTED_CONDITIONAL",
+      "sources": "S12/S13",
+      "condition": "account合算storage/egress条件。具体accountはUNKNOWN"
+    },
+    {
+      "id": 18,
+      "item": "card不要signup",
+      "status": "DOCUMENTED",
+      "sources": "S14",
+      "condition": "private検証、public bucket作成の支払条件とは別"
+    },
+    {
+      "id": 19,
+      "item": "endpoint/region",
+      "status": "DOCUMENTED",
+      "sources": "S8",
+      "condition": "https://s3.<region>.backblazeb2.com。console表示から固定し推測しない"
+    },
+    {
+      "id": 20,
+      "item": "credential構成",
+      "status": "DOCUMENTED",
+      "sources": "S3/S4",
+      "condition": "standard app key ID + app key。master/STS roleを使わない"
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.backblaze.com/docs/cloud-storage-object-lock",
+      "section": "Retention Settings and Legal Hold",
+      "finding": "Governance/Compliance、独立Legal Hold。Compliance期限前除去不可、延長は認可に依存。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S2",
+      "url": "https://www.backblaze.com/docs/cloud-storage-api-operations",
+      "section": "S3-Compatible API",
+      "finding": "GetObject/HeadObject/GetObjectRetention/GetObjectLegalHold/ListObjectVersions/GetObjectLockConfiguration等を掲載。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S3",
+      "url": "https://www.backblaze.com/docs/cloud-storage-s3-compatible-app-keys",
+      "section": "App key restrictions / capability table",
+      "finding": "master keyはS3不可。標準app key ID/keyを用い、capabilitiesをS3操作へ対応付ける。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S4",
+      "url": "https://www.backblaze.com/docs/cloud-storage-application-keys",
+      "section": "Standard keys / Creating and Using App Keys",
+      "finding": "bucket/prefix/期限付きstandard key、GUI Read Only、key失効。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S5",
+      "url": "https://www.backblaze.com/docs/cloud-storage-application-key-capabilities",
+      "section": "Capability table",
+      "finding": "read/write/delete/key管理を分離。writeKeysはaccount全体へ実効権限を与える。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S6",
+      "url": "https://www.backblaze.com/docs/cloud-storage-developer-quick-start-guide",
+      "section": "Create a Bucket / Create an Application Key",
+      "finding": "Buckets→Create a Bucket→Private/Lock、Endpoint記録。default lifecycleはkeep all versions。Publicには追加支払条件がありprivateと区別。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S7",
+      "url": "https://www.backblaze.com/docs/cloud-storage-enable-object-lock-or-a-legal-hold-on-an-existing-bucket",
+      "section": "Enable Object Lock",
+      "finding": "GUI: Object Lock Enabledから保持日数設定。Enabledだけでは保持が成立しない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S8",
+      "url": "https://www.backblaze.com/docs/cloud-storage-call-the-s3-compatible-api",
+      "section": "Endpoints / HTTPS",
+      "finding": "HTTPS固定region endpointとpath/virtual host addressing。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S9",
+      "url": "https://www.backblaze.com/apidocs/s3-head-bucket",
+      "section": "HEAD syntax / expected result",
+      "finding": "HEAD endpoint/bucketで存在/access確認。成功200、例404。403は権限不足等なので不存在と断定しない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S10",
+      "url": "https://www.backblaze.com/apidocs/s3-get-object-lock-configuration",
+      "section": "GET syntax / AWS Signature",
+      "finding": "GET ?object-lock。PARAMS欄にversioning表記の不一致あり、SDKの操作名とURLを基準にする。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S11",
+      "url": "https://www.backblaze.com/blog/digging-deeper-into-object-lock/",
+      "section": "Application Key Capabilities / GUI scope",
+      "finding": "2023年公式記事はGUI単bucket keyにretention系capabilityなしと説明。現行GUIの厳密付与は最新docだけでは確定できずUNKNOWN。全bucket keyへ拡大して回避しない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S12",
+      "url": "https://www.backblaze.com/cloud-storage/pricing",
+      "section": "Free allowances / B2 rates",
+      "finding": "first10GB、主要API無料、egress3x平均保存量など。個別account資格・metadata転送課金の詳細は未実証。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S13",
+      "url": "https://www.backblaze.com/cloud-storage/transaction-pricing",
+      "section": "Class A/B/C",
+      "finding": "主要S3 read API無料。Class D/転送等とは別。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S14",
+      "url": "https://www.backblaze.com/sign-up/cloud-storage",
+      "section": "Get Started Free",
+      "finding": "No credit card requiredを確認。account作成はしていない。",
+      "checked_date": "2026-11-08"
+    }
+  ],
+  "client_compatibility": {
+    "requested_path": "scripts/anchor_provider_client.py",
+    "requested_path_exists": false,
+    "actual_client": "scripts/anchor_provider_client_dev.py",
+    "evidence": [
+      "scripts/anchor_provider_client_dev.py:14 environment names only",
+      "scripts/anchor_provider_client_dev.py:15 AWS IAM action assertions",
+      "scripts/anchor_provider_client_dev.py:70 DevRunClient",
+      "scripts/anchor_provider_client_dev.py:159 preflight",
+      "scripts/anchor_provider_client_dev.py:187 fixture CLI"
+    ],
+    "differences": [
+      "Map AWS s3:* action assertion schema to B2 app key capabilities; do not grant AWS IAM credentials",
+      "Add fixed endpoint/region/bucket profile with explicit allowed host",
+      "Use standard app keyID/key local SigV4, no master/STS/role/ambient profile discovery",
+      "Current parser accepts fixture-* identifiers and strict fixture XML only; actual B2 version/request IDs/extra fields not ready",
+      "Preserve app SHA256/revision binding and do not substitute ETag",
+      "No real HTTP transport/signer/secret reader; timeout/response cap/redirect rules are only fixture validation",
+      "No execution or real writable code is added this phase"
+    ],
+    "code_changed": false,
+    "required_later": "Provider-specific bounded read backend plus secret-input/profile adapter before any actual execution",
+    "aws_cli_present": false
+  },
+  "read_only_capabilities": {
+    "initial_HeadBucket_only": [
+      "listBuckets"
+    ],
+    "complete_planned_read_profile": [
+      "listBuckets",
+      "readBuckets",
+      "readBucketRetentions",
+      "listFiles",
+      "readFiles",
+      "readFileRetentions",
+      "readFileLegalHolds"
+    ],
+    "bucket_scope": "Exactly1 isolated private bucket; no listAllBucketNames",
+    "prefix": "Use anchors/ for object operations and matching prefix in list requests; first bucket/config probe does not need object prefix",
+    "expiry": "3600seconds suggested for isolated test only",
+    "forbidden": [
+      "writeFiles",
+      "deleteFiles",
+      "writeBuckets",
+      "deleteBuckets",
+      "writeBucketRetentions",
+      "writeFileRetentions",
+      "writeFileLegalHolds",
+      "bypassGovernance",
+      "listKeys",
+      "writeKeys",
+      "deleteKeys",
+      "writeBucketEncryption",
+      "writeBucketReplications",
+      "writeBucketNotifications",
+      "writeBucketLogging",
+      "shareFiles"
+    ],
+    "lifecycle": "Deny writeBuckets (and every capability outside read allowlist); no separate unsupported capability name invented",
+    "gui_gap": "Official2023 article says GUI single-bucket keys omit retention capabilities; current exact GUI assignment remains UNKNOWN. Obtain sanitized actual capability evidence or stop, never switch to all-bucket read access. A custom scoped key via Native API would be a separate authorized creation action."
+  },
+  "future_writer": {
+    "created_now": false,
+    "minimum_candidate": [
+      "writeFiles"
+    ],
+    "separation": "Different identity and custodian, target prefix only. read inspection may use independent read key. Never use GUI Write Only defaults without capability review.",
+    "deny": [
+      "deleteFiles",
+      "writeBuckets",
+      "writeBucketRetentions",
+      "writeFileRetentions",
+      "writeFileLegalHolds",
+      "bypassGovernance",
+      "writeKeys",
+      "deleteKeys"
+    ],
+    "limits": "writeFiles includes hide operations; retained version protection/latest evidence still required. Conditional-create support remains UNKNOWN and blocks production writes."
+  },
+  "credential_storage": {
+    "recommendation": "Temporary explicitly selected local secret file for short-lived read-only test key, directory0700/file0600, outside repo/cloud sync/backups; no actual file created",
+    "reason": "Auditable in WSL without unverified Windows secret bridge or inheriting secrets in child environment/argv. Practical minimum for isolated read test, not claimed strongest encryption.",
+    "plaintext_limit": "Not encrypted; same-user/root/backup compromise not protected. Never store master/admin/writer key there. Delete/revoke/expire after test.",
+    "environment": "Names only, values not read. Long-lived exported secrets/CLI --user secrets are rejected designs.",
+    "windows_credential_manager": "Better at-rest storage candidate, but WSL retrieval/redaction/IPC integration not validated. No secret API called; not prerequisite for this test plan.",
+    "manual_entry": "Use approved secure editor/store UI, not shell echo/history. Do not share creation popup/screenshot or secret in chat."
+  },
+  "ui_steps": [
+    {
+      "step": "1 無料account",
+      "clicks": "Backblaze Start Free → account登録 → email確認 → My Settings / Enabled ProductsでB2 Cloud Storage",
+      "values": "無料枠のprivate利用。card登録は不要と公式表示",
+      "notes": "今回は作成しない。public設定や課金planへ進まない"
+    },
+    {
+      "step": "2 private bucket",
+      "clicks": "B2 Cloud Storage → Buckets → Create a Bucket",
+      "values": "Name: rialo-anchor-ro-test-<unique>案、Private、regionは実console表示から選び記録",
+      "notes": "Publicにしない。provider endpointも記録。全regionの一覧や移動可能性を推測しない"
+    },
+    {
+      "step": "3 Lock",
+      "clicks": "Create a BucketでObject LockをEnable（既存ならObject Lock: Disabled→Enable）",
+      "values": "空の検証専用bucketだけ",
+      "notes": "有効化操作を別承認で実施。Enabledのみでimmutableとはならない"
+    },
+    {
+      "step": "4 retention",
+      "clicks": "Object Lock: Enabled → 日数入力 → Save changes",
+      "values": "検証用の提案は1日、COMPLIANCE。UIがmode欄を持つならCOMPLIANCEを選ぶ",
+      "notes": "1年本番運用とは別。GUIにmode選択が無ければ架空の項目を探さずGET結果で確認。不一致なら停止。まだobjectをuploadしない"
+    },
+    {
+      "step": "5 read-only key",
+      "clicks": "Application Keys → Add a New Application Key",
+      "values": "Name: rialo-b2-readonly-test、対象bucketのみ、Read Only、list all bucket names OFF、Duration3600秒案",
+      "notes": "keyは画面表示時1回だけ。chat/Notion/Git/log/screenshotへ出さない。GUIだけで下記必要capabilityが全部付くとは保証しない"
+    }
+  ],
+  "read_only_sequence": [
+    {
+      "order": 1,
+      "check": "credential存在",
+      "method": "LOCAL",
+      "command_or_action": "値を表示せず、承認済み秘密fileの存在・owner・0600とdir0700だけ確認",
+      "expected_or_stop": "body/keyのcat・env表示・CLI configure listは禁止"
+    },
+    {
+      "order": 2,
+      "check": "endpoint/region",
+      "method": "LOCAL",
+      "command_or_action": "consoleのEndpointとbucket名、regionを固定値allowlistへ照合",
+      "expected_or_stop": "endpoint discoveryや自動redirectを実行しない"
+    },
+    {
+      "order": 3,
+      "check": "bucket存在",
+      "method": "HEAD Bucket",
+      "command_or_action": "head-bucket --bucket <B>",
+      "expected_or_stop": "200で存在/access確認。403/404/timeoutは停止。最初はこの1 requestだけ"
+    },
+    {
+      "order": 4,
+      "check": "Object Lock有効",
+      "method": "GET Lock config",
+      "command_or_action": "get-object-lock-configuration --bucket <B>",
+      "expected_or_stop": "Enabledを確認。別承認後の1 request"
+    },
+    {
+      "order": 5,
+      "check": "retention policy",
+      "method": "SAME RESPONSE AS4",
+      "command_or_action": "Rule.DefaultRetention Mode/Days/Yearsを検査",
+      "expected_or_stop": "検証専用COMPLIANCE/1 day案と一致、無い/違う場合は停止。追加request不要"
+    },
+    {
+      "order": 6,
+      "check": "version取得可否",
+      "method": "GET Versioning + GET Versions",
+      "command_or_action": "get-bucket-versioning --bucket <B>; list-object-versions --bucket <B> --prefix <P> --max-keys 1 --no-paginate",
+      "expected_or_stop": "Enabled、versions権限確認。空はobject不存在で取得権限は確認可、版保持実証ではない"
+    },
+    {
+      "order": 7,
+      "check": "test object metadata",
+      "method": "HEAD Object (+ separate retention/hold GETs)",
+      "command_or_action": "head-object --bucket <B> --key <K> --version-id <V>; get-object-retention ...; get-object-legal-hold ...",
+      "expected_or_stop": "既存の合成test objectがある場合のみ。無ければUNKNOWN/未実施。作成は別途write承認"
+    },
+    {
+      "order": 8,
+      "check": "write権限なし",
+      "method": "KEY METADATA REVIEW",
+      "command_or_action": "別管理者から取得したsecretを含まないcapability一覧を確認",
+      "expected_or_stop": "read成功から推測しない。PUTを試さない"
+    },
+    {
+      "order": 9,
+      "check": "delete権限なし",
+      "method": "KEY METADATA REVIEW",
+      "command_or_action": "capability一覧にdeleteFiles等がないことを確認",
+      "expected_or_stop": "DELETE/否定試験も送らない。証拠がなければUNKNOWN"
+    },
+    {
+      "order": 10,
+      "check": "本番禁止維持",
+      "method": "LOCAL",
+      "command_or_action": "production_use_allowed=false、consumer未接続",
+      "expected_or_stop": "fixture成功やHEAD成功を本番許可としない"
+    }
+  ],
+  "command_template": "# 参考テンプレート・未実行。bounded runner完成と別承認まで実行しない。\n# B2_REGION/Bucketはconsoleの非機密設定。profileは固定の限定B2 keyだけ。\nAWS_MAX_ATTEMPTS=1 AWS_RETRY_MODE=standard AWS_EC2_METADATA_DISABLED=true AWS_PAGER=\"\" \\\n timeout --signal=KILL 10s \\\n aws --profile rialo-b2-readonly --region '<B2_REGION>' \\\n   --endpoint-url 'https://s3.<B2_REGION>.backblazeb2.com' \\\n   --cli-connect-timeout 3 --cli-read-timeout 3 --no-cli-pager \\\n   s3api head-bucket --bucket '<PRIVATE_TEST_BUCKET>'\n",
+  "command_caveats": [
+    "Reference only; AWS CLI missing locally",
+    "SDK retries setting alone does not prove max1 total HTTP or absence of redirects/probes; body1MiB cap absent",
+    "First actual method changes from prior ObjectLock-config-first suggestion to HeadBucket to honor requested existence-first sequence",
+    "Each later read is separately authorized; total normal plan is7 HTTP requests if an existing object is available; GetObject payload would be an additional request",
+    "No Native authorize command shown, because raw response includes auth tokens. Capability metadata should be provided by separate administrator with secrets removed."
+  ],
+  "approvals_needed": [
+    "User manual account creation if desired (not performed by agent)",
+    "Private bucket/region/Lock/1day test retention setup, with irreversible retained-object consequences understood",
+    "Scoped read-only key creation and temporary protected storage method",
+    "Exact endpoint/bucket and max1 HeadBucket read, no implicit further request",
+    "Any later config/version/object read allowance separately",
+    "Test object upload or custom key creation require separate write/admin approval; not included in read-only verification"
+  ],
+  "unverified": [
+    "Actual account/key/bucket/region and effective capabilities",
+    "GUI precise retention-capability grants",
+    "Actual read backend, SigV4 and bounded transport",
+    "Existing synthetic object absent until separately created",
+    "Ability to prove no write/delete without sanitized key metadata",
+    "Provider live retention/deletion/rollback durability and long-term audit",
+    "Independent trust root; same-user admin/browser or host restoration threats"
+  ],
+  "tests": {
+    "baseline_recorded_passed": 687,
+    "baseline_recorded_failed": 0,
+    "baseline_recorded_ignored": 6,
+    "rerun": false,
+    "new_tests": 0,
+    "reason": "Specification/runbook only, no implementation changes"
+  },
+  "final_answers": {
+    "may_user_create_account": "YES for free private-use account only; no Provider connection, secret input to agent or setup operations are performed by this task. Bucket/key/retention require the staged decisions above.",
+    "first_after_account": "Locally confirm credential-file presence/permissions and nonsecret endpoint/region; review key capabilities; then separately approved max1 HeadBucket read.",
+    "read_only_complete": "All verification requests are read-only. Account/bucket/key/retention setup and creating a missing test object are NOT read-only and are separate. Metadata/permissions remain UNKNOWN if required object or sanitized capability evidence is absent."
+  },
+  "files_added": [
+    "docs/cdk-readonly-b2-connection-preparation-2026-11-08.md",
+    "docs/cdk-readonly-b2-connection-preparation-results-2026-11-08.json"
+  ],
+  "safety": {
+    "provider_api_calls": 0,
+    "accounts_created": 0,
+    "buckets_created": 0,
+    "keys_created_or_read": 0,
+    "retention_or_lock_changes": 0,
+    "secrets_displayed": 0,
+    "code_changes": 0,
+    "git_commit_push": 0,
+    "notion_writes": 0,
+    "production_use_allowed": false
+  }
+}

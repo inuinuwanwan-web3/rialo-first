@@ -1,0 +1,67 @@
+{
+  "scope": "OFFLINE_S3_CLIENT_FIXTURE",
+  "production_use_allowed": false,
+  "credential": {
+    "state": "active",
+    "kind": "read_only"
+  },
+  "policy": {
+    "actions": [
+      "s3:GetBucketObjectLockConfiguration",
+      "s3:GetBucketVersioning",
+      "s3:GetObjectRetention",
+      "s3:GetObjectVersion",
+      "s3:ListBucketVersions"
+    ],
+    "can_shorten_retention": false,
+    "bootstrap_approved": false,
+    "can_revoke_anchor": false
+  },
+  "config": {
+    "versioning_xml": "<VersioningConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Status>Enabled</Status></VersioningConfiguration>",
+    "lock_xml": "<ObjectLockConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><ObjectLockEnabled>Enabled</ObjectLockEnabled><Rule><DefaultRetention><Mode>COMPLIANCE</Mode><Days>30</Days></DefaultRetention></Rule></ObjectLockConfiguration>",
+    "legal_hold_xml": "<LegalHold xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Status>OFF</Status></LegalHold>",
+    "approved_retention": {
+      "unit": "Days",
+      "value": 30
+    }
+  },
+  "expected": {
+    "version_id": "fixture-v1",
+    "revision": 1,
+    "digest": "9680321c2fd43f6868d5c1e9c57df0c026aecfd9193d5c83a6e4d92022b4b42d",
+    "request_id": "fixture-read",
+    "now_utc": "2026-11-08T00:00:10Z",
+    "max_age_seconds": 5
+  },
+  "response": {
+    "fault": null,
+    "status": 200,
+    "origin_verified": true,
+    "elapsed_ms": 1,
+    "connect_ms": 1,
+    "read_ms": 1,
+    "attempts": 1,
+    "retries": 0,
+    "redirected": false,
+    "headers": {
+      "x-amz-version-id": "fixture-v1",
+      "x-amz-delete-marker": "false",
+      "x-amz-object-lock-mode": "COMPLIANCE",
+      "x-amz-object-lock-retain-until-date": "2026-12-08T00:00:00Z",
+      "x-amz-request-id": "fixture-response"
+    },
+    "versions_xml": "<ListVersionsResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><IsTruncated>false</IsTruncated><Version><VersionId>fixture-v1</VersionId><IsLatest>true</IsLatest></Version></ListVersionsResult>",
+    "payload": "{\"scope\":\"SYNTHETIC_ANCHOR\",\"production_use_allowed\":false}",
+    "revision": 1,
+    "request_id": "fixture-read",
+    "observed_at_utc": "2026-11-08T00:00:09Z",
+    "audit": {
+      "request_id": "fixture-read",
+      "response_id": "fixture-response",
+      "version_id": "fixture-v1",
+      "revision": 1,
+      "digest": "9680321c2fd43f6868d5c1e9c57df0c026aecfd9193d5c83a6e4d92022b4b42d"
+    }
+  }
+}

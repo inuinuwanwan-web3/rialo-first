@@ -20,7 +20,7 @@ struct Point {
     time: String,
     fields: Value,
 }
-fn timestamp(s: &str) -> bool {
+pub(crate) fn timestamp(s: &str) -> bool {
     let b = s.as_bytes();
     if b.len() != 24
         || [4, 7].iter().any(|&i| b[i] != b'-')
@@ -59,7 +59,7 @@ fn timestamp(s: &str) -> bool {
         && n(14, 16) < 60
         && n(17, 19) < 60
 }
-fn depth(bytes: &[u8]) -> R<()> {
+pub(crate) fn depth(bytes: &[u8]) -> R<()> {
     let (mut level, mut string, mut escape) = (0usize, false, false);
     for &b in bytes {
         if string {
@@ -86,7 +86,7 @@ fn depth(bytes: &[u8]) -> R<()> {
     }
     Ok(())
 }
-fn numbers(v: &Value) -> bool {
+pub(crate) fn numbers(v: &Value) -> bool {
     match v {
         Value::Number(n) => n.as_u64().is_some() || n.as_i64().is_some(),
         Value::Array(a) => a.iter().all(numbers),
@@ -193,7 +193,7 @@ fn validate_observation(v: &Value) -> R<()> {
     }
     Ok(())
 }
-fn parse(bytes: &[u8]) -> R<Value> {
+pub(crate) fn parse(bytes: &[u8]) -> R<Value> {
     depth(bytes)?;
     let v: Value = serde_json::from_slice(bytes).map_err(|_| "invalid_json")?;
     if !numbers(&v) {
@@ -551,7 +551,7 @@ pub fn render(v: &Value, json_mode: bool) -> R<String> {
     Ok(output)
 }
 
-fn timestamp_millis(s: &str) -> R<u64> {
+pub(crate) fn timestamp_millis(s: &str) -> R<u64> {
     if !timestamp(s) {
         return Err("invalid_timestamp");
     }

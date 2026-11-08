@@ -248,8 +248,14 @@ fn maximum_slot_no_signed_overflow() {
 }
 #[test]
 fn observation_completion_axis() {
-    let a: Value = json!({"schema_version":"1.0","network":"devnet","operation":"account_lookup","status":"not_found","context":{"slot":1},"data":{"address":"11111111111111111111111111111111","account":null},"error":null,"transport":"bounded_http","http":null,"query_attempted":true,"verification":"not_asserted","source":{"kind":"configured_rpc","endpoint":"http://devnet.rialo.io:4100","rpc_method":"getAccountInfo","transport":"bounded_http"},"observation_started_at_utc":"1970-01-01T00:00:01.000Z","observation_completed_at_utc":"1970-01-01T00:00:02.000Z","record_created_at_utc":"1970-01-01T00:00:09.000Z","timestamp_utc":"1970-01-01T00:00:09.000Z"});
-    let b: Value = json!({"schema_version":"1.0","network":"devnet","operation":"account_lookup","status":"success","context":{"slot":2},"data":{"address":"11111111111111111111111111111111","account":{"owner":"11111111111111111111111111111111","executable":false,"balance_kelvin":7,"rent_epoch":0,"space":0,"data":{"encoding":"base64","returned_bytes":0,"requested_offset":0,"requested_max_bytes":4096}}},"error":null,"transport":"bounded_http","http":null,"query_attempted":true,"verification":"not_asserted","source":{"kind":"configured_rpc","endpoint":"http://devnet.rialo.io:4100","rpc_method":"getAccountInfo","transport":"bounded_http"},"observation_started_at_utc":"1970-01-01T00:00:03.000Z","observation_completed_at_utc":"1970-01-01T00:00:04.000Z","record_created_at_utc":"1970-01-01T00:00:05.000Z","timestamp_utc":"1970-01-01T00:00:05.000Z"});
+    let a: Value = serde_json::from_str(include_str!(
+        "fixtures/observation_metadata/synthetic-1.json"
+    ))
+    .unwrap();
+    let b: Value = serde_json::from_str(include_str!(
+        "fixtures/observation_metadata/synthetic-2.json"
+    ))
+    .unwrap();
     let v = pair(a, b);
     assert_eq!(
         v["comparisons"][0]["temporal"]["time_basis"],

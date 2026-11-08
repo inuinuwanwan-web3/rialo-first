@@ -1,0 +1,442 @@
+{
+  "date": "2026-11-08",
+  "selection_status": "DECIDED",
+  "assessment": "PARTIAL",
+  "production_use_allowed": false,
+  "real_source_authentication": "UNVERIFIED",
+  "first_choice": "C: Amazon S3 Object Lock COMPLIANCE external WORM Anchor",
+  "second_choice": "D: GitHub protected append-only-by-policy branch, weaker threat model",
+  "fallback_not_automatic": true,
+  "tpm_development": "ON_HOLD",
+  "selection_reason": "S3 offers documented retention-time immutability against account root, conditional create and version inspection without building an always-on custom service. Costs/retention/account approval remain deployment gates. GitHub is cheaper to start but administrator rollback is outside its guarantees. No candidate proves provider-malicious full-world rollback resistance.",
+  "candidate_comparison": [
+    {
+      "id": "A",
+      "method": "TPM NV Counter",
+      "simultaneous": "条件付き。実機NV認可UNKNOWN",
+      "wsl_restore": "候補・未検証",
+      "windows_restore": "TPMを戻さない条件で候補",
+      "same_user": "Reader/更新権限・コード保護なしでは不可",
+      "administrator": "Clear/Reader改変等の限界",
+      "trust": "TPM/firmware/Windows管理主体",
+      "free": "ハードあり、NV provision費用UNKNOWN",
+      "credentials": "hierarchy/index認可未確定",
+      "offline": "候補だが現状利用不可",
+      "recovery": "Clear/交換時拒否・外部承認",
+      "difficulty": "高・保留",
+      "operations": "権限/寿命/再provision管理"
+    },
+    {
+      "id": "B",
+      "method": "Windows別保存領域/DPAPI",
+      "simultaneous": "WSLだけなら条件付き、Windows同時復元は不可",
+      "wsl_restore": "別領域保持時のみ",
+      "windows_restore": "不可",
+      "same_user": "同権限の復元・改変に弱い",
+      "administrator": "不可",
+      "trust": "同一PC/Windows account",
+      "free": "通常追加service費なし",
+      "credentials": "Windows identity/ACL",
+      "offline": "可能",
+      "recovery": "最新性の独立証明なし",
+      "difficulty": "低",
+      "operations": "低だが目的未達"
+    },
+    {
+      "id": "C",
+      "method": "S3 Object Lock Compliance外部WORM",
+      "simultaneous": "保持期間と正しいreader条件で候補",
+      "wsl_restore": "外部state保持時に候補",
+      "windows_restore": "外部state保持時に候補",
+      "same_user": "漏えい最小権限tokenでも既存保護版の削除を抑止。追記偽造・Reader改変は別",
+      "administrator": "保持中の版はAWS rootにも保護、端末改変/利用妨害/アカウント削除は別",
+      "trust": "AWS＋別管理のbucket/IAM管理者、Reader実行基盤",
+      "free": "恒久無料ではない。資格UNKNOWN",
+      "credentials": "読取/追記限定IAM。管理資格情報は端末に置かない",
+      "offline": "consumer拒否",
+      "recovery": "全version照合、既存namespace固定、保持期間超は自動復旧禁止",
+      "difficulty": "中",
+      "operations": "費用/retention/監視管理"
+    },
+    {
+      "id": "D",
+      "method": "GitHub保護branch外部履歴",
+      "simultaneous": "remote最新history保持・TLS取得時に候補",
+      "wsl_restore": "remote維持時に候補",
+      "windows_restore": "remote維持時に候補",
+      "same_user": "非管理write token制限次第。append偽造とReader改変は残る",
+      "administrator": "repo管理者/提供者の履歴改変には不可",
+      "trust": "GitHub＋repo管理者＋Reader",
+      "free": "Free公開repoのbranch保護。private plan条件要確認",
+      "credentials": "対象repo限定App/token。管理用は別管理",
+      "offline": "consumer拒否",
+      "recovery": "remote chainを再取得。localだけのforce復旧禁止",
+      "difficulty": "低～中",
+      "operations": "API quota/ルール/公開metadata管理"
+    },
+    {
+      "id": "E",
+      "method": "Cloudflare Worker＋D1 Free外部単調API",
+      "simultaneous": "APIのCAS・primary読取を実装すれば候補",
+      "wsl_restore": "外部state維持時に候補",
+      "windows_restore": "外部state維持時に候補",
+      "same_user": "専用append tokenは削除権なし。ただし偽追記/コード改変残る",
+      "administrator": "D1復元・Worker差替えに不可",
+      "trust": "Cloudflare＋account/Worker管理者＋Reader",
+      "free": "quota内は無料。アカウント利用可否UNKNOWN",
+      "credentials": "独自read/append token、deploy用token分離",
+      "offline": "consumer拒否",
+      "recovery": "remote primaryと照合、管理restore後は自動承認不可",
+      "difficulty": "中～高",
+      "operations": "独自API/DB schema/認証/更新の保守"
+    },
+    {
+      "id": "F",
+      "method": "別管理者の既存端末/VPSへ追記専用受信",
+      "simultaneous": "独立管理と保持が実証された場合だけ候補",
+      "wsl_restore": "外部保持条件",
+      "windows_restore": "外部保持条件",
+      "same_user": "管理credential非共有が条件",
+      "administrator": "remote管理者/バックアップ復元に弱い",
+      "trust": "remote運用者",
+      "free": "既存設備・無償運用者の有無UNKNOWN",
+      "credentials": "専用append認可/管理者分離",
+      "offline": "consumer拒否",
+      "recovery": "remoteの最新性保証が別途必要",
+      "difficulty": "中",
+      "operations": "OS/backup/uptime管理が大きい"
+    }
+  ],
+  "attack_evaluation": [
+    {
+      "id": "local_all_restore",
+      "attack": "ローカル全ファイル/署名鍵復元",
+      "evaluation": "外部の保護済み新しい記録が維持され、honest Readerが全履歴を確認する条件で検出候補。ローカル署名は最新性根拠にしない。",
+      "proof_scope": "DESIGN_ONLY_NOT_LIVE_EXTERNAL_PROOF"
+    },
+    {
+      "id": "wsl_restore",
+      "attack": "WSL全体の復元",
+      "evaluation": "同上。pin/namespaceをlocal backupだけで変更する復旧は禁止。実機ディスク復元は未実施。",
+      "proof_scope": "DESIGN_ONLY_NOT_LIVE_EXTERNAL_PROOF"
+    },
+    {
+      "id": "network_block",
+      "attack": "外部通信遮断",
+      "evaluation": "timeout/403/404/429/5xx/TLS失敗を安全停止。cached freshやlocal一致で代替しない。",
+      "proof_scope": "DESIGN_ONLY_NOT_LIVE_EXTERNAL_PROOF"
+    },
+    {
+      "id": "stale_anchor",
+      "attack": "外部が古い状態を返す",
+      "evaluation": "単なる通信cache/replayed saved responseはonline取得必須・cache禁止で対処。AWS自身が整合した古い世界を返す攻撃は単独Anchorで検出保証なし。fresh nonceや署名だけでも最新性証明にはならない。",
+      "proof_scope": "DESIGN_ONLY_NOT_LIVE_EXTERNAL_PROOF"
+    },
+    {
+      "id": "credential_leak",
+      "attack": "Anchor認証情報漏えい",
+      "evaluation": "最小権限とWORMは既存版削除を抑止。ただし不正な追記、費用増、将来の失効判断偽造や端末コード改変を防ぎ切れない。namespace凍結・資格失効と別承認で復旧。",
+      "proof_scope": "DESIGN_ONLY_NOT_LIVE_EXTERNAL_PROOF"
+    },
+    {
+      "id": "remote_admin",
+      "attack": "外部管理者の不正",
+      "evaluation": "S3保持済み版は保持期間内のroot削除にも保護。ただしaccount削除、read拒否、悪性追記/設定変更は残る。GitHub/D1は管理者巻き戻し防御なし。提供者自身の不正も信頼仮定外。",
+      "proof_scope": "DESIGN_ONLY_NOT_LIVE_EXTERNAL_PROOF"
+    },
+    {
+      "id": "retention_expiry",
+      "attack": "保持期限/サービス終了",
+      "evaluation": "保護保証は有限。履歴削除後の古いlocalとの同時整合を検出する保証なし。期限前の承認済み移行・保持延長が必要。Legal Holdだけを永久単調保証にしない。",
+      "proof_scope": "DESIGN_ONLY_NOT_LIVE_EXTERNAL_PROOF"
+    }
+  ],
+  "implementation_plan": {
+    "connection": "examples/support/persistent_mock_registry.rs:385 run_with_guard verifies same loaded snapshot before Verifier. Extend by injected AnchorClient contract; no change to consumer analysis.",
+    "format": [
+      "schema_version",
+      "namespace_id",
+      "event_generation (events.len, NOT Registry revision)",
+      "registry_revision",
+      "previous_anchor_digest",
+      "registry_history_sha256",
+      "request_id",
+      "policy_id",
+      "server-side retention/version metadata (independently read)"
+    ],
+    "not_store": [
+      "raw observations",
+      "public addresses unless required",
+      "credentials",
+      "keys",
+      "environment variables",
+      "user personal data"
+    ],
+    "bootstrap": "User approves fixed account/bucket/region/namespace and accepted initial snapshot. Never auto-enroll from restored local data. AWS account existing/usable UNKNOWN; no credential files inspected.",
+    "write": "Single writer under existing local lock; one immutable zero-padded generation key per Registry event generation; PutObject If-None-Match:* enforced by bucket policy, per-object COMPLIANCE retention. No head overwrite. Conflict/uncertain outcome requires read reconciliation, no blind retry.",
+    "read": "Authenticated TLS to fixed AWS endpoint, expected bucket owner; list ALL versions/deletion markers under fixed prefix, use version IDs for GET, inspect lock retention independently. Hash normalized events using existing fingerprint algorithm. Require exact generation and full-history digest match, verify predecessor. Do not use max Registry revision alone.",
+    "consistency": "Bounded complete version inventory; reject truncated/over-budget listings, duplicate generation versions, delete markers, gaps, unknown namespace and forks. Consecutive inventories must agree; list pagination is not an atomic snapshot. Continuous concurrent changes cause refusal, not best-effort success.",
+    "bounded_candidate_test_policy": {
+      "total_seconds": 10,
+      "connect_seconds": 3,
+      "retries": 0,
+      "redirects": false,
+      "max_response_bytes": 1048576,
+      "request_and_listing_budget": "Explicit policy in offline contract; no unlimited pagination/history replay. Exceed budget -> stop. Numerical per-run request cap to be chosen from concrete fixture I/O plan before any live approval."
+    },
+    "failure": "Any unknown state, failed/expired retention, absent record, auth failure, invalid JSON/XML, unavailable audit or remote mismatch -> consumer false. Fresh check per consumer attempt; no offline admission.",
+    "crash_recovery": "Prepare local pending record -> append remote -> verify object version+retention -> finalize local -> audit -> allow consumer. Existing Registry commit is not atomic with S3. Remote-ahead local-ahead ambiguous failure all block; explicit recovery from validated pending plus remote chain, no automatic reset or exactly-once claim.",
+    "retention": "No production duration chosen. User must approve maximum backup age, restore horizon, retention, budget and migration before provisioning. Full necessary chain must remain protected; gap/expired/missing history denies. A finite window is not permanent rollback protection.",
+    "permissions": {
+      "reader": [
+        "s3:ListBucketVersions",
+        "s3:GetObjectVersion",
+        "s3:GetObjectRetention",
+        "required bucket configuration read only"
+      ],
+      "writer": [
+        "scoped s3:PutObject with enforced conditional and retention constraints"
+      ],
+      "not_granted": [
+        "DeleteObject",
+        "DeleteObjectVersion",
+        "PutBucketPolicy",
+        "PutBucketVersioning",
+        "PutBucketObjectLockConfiguration",
+        "arbitrary retention change",
+        "account administration"
+      ],
+      "administration": "Separate custody not in WSL/Windows backup. Prefer short-lived scoped identity; concrete identity bootstrap unresolved; no credentials generated."
+    },
+    "encryption": "Prefer service-managed SSE-S3 for this nonsecret metadata design to avoid customer-managed key deletion defeating readability; no sensitive payloads. Still trust AWS.",
+    "user_approval_required": [
+      "AWS account use/creation if needed",
+      "region/bucket/namespace and management custody",
+      "billable usage and budget",
+      "irreversible compliance retention period",
+      "IAM/policy provisioning",
+      "test Anchor writes and permitted number of reads/writes",
+      "later production consumer integration separately"
+    ],
+    "estimated_effort_hours": {
+      "next_offline_contract_and_mock": [
+        6,
+        10
+      ],
+      "bounded_client_and_guard_wiring_offline": [
+        6,
+        10
+      ],
+      "separately_approved_sandbox_cloud_validation_and_runbook": [
+        4,
+        8
+      ]
+    },
+    "estimate_basis": "Engineering estimate, not measured. Total16–28h excluding account approvals, dependencies and long-term soak.",
+    "acceptance": [
+      "all existing479 regression cases pass after code changes",
+      "local Registry+Checkpoint+cache+key restore rejected with retained newer remote state",
+      "same-generation different digest rejected",
+      "revision and generation distinguished including recovery events",
+      "parallel append conflict fail closed",
+      "duplicate request id idempotent only for exactly same content",
+      "delete-marker/new-version masking rejected",
+      "partial inventory/malformed XML/stale replay/truncation rejected",
+      "retention expired/config changed/account mismatch rejected",
+      "pending/crash at each local/remote stage blocks consumer until explicit reconciliation",
+      "remote unavailable/auth failure/audit failure blocks consumer",
+      "remote-administrator/provider replay limitations tested as undetectable where applicable",
+      "production_use_allowed remains false in all offline results"
+    ]
+  },
+  "sources": [
+    {
+      "id": "AWS1",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+      "section": "Retention modes / Working with delete markers",
+      "finding": "Complianceは保持期間中の保護済み版をroot含め変更・削除不能。別version・delete markerは作成可能。アカウント削除の例外あり。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "AWS2",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes-enforce.html",
+      "section": "Enforce conditional writes / if-none-match policy",
+      "finding": "PutObjectの条件付き作成をbucket policyで強制できる。単独で全体transactionやWORMを保証しない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "AWS3",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html#ConsistencyModel",
+      "section": "Strong consistency / Amazon S3 data consistency model",
+      "finding": "強整合性を提供。複数リクエストやpagination全体を単一snapshotとは扱わない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "AWS4",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectVersions.html",
+      "section": "Permissions / Response elements",
+      "finding": "全version確認にはListBucketVersions権限が必要。200でも不正XMLがあり得る。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "AWS5",
+      "url": "https://aws.amazon.com/s3/pricing/",
+      "section": "AWS Free Tier / Pricing",
+      "finding": "2025-07-15以降の新規向け最大200USD credit・free plan6か月等。恒久無料や当ユーザーの資格は保証しない。地域別storage/request/transfer料金は導入前見積。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "AWS6",
+      "url": "https://aws.amazon.com/agreement/",
+      "section": "Sections 4–5 Suspension / Termination",
+      "finding": "契約・支払・停止・終了条件に従う。WORMは無停止SLAやアカウント永久保持を意味しない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "AWS7",
+      "url": "https://aws.amazon.com/aup/",
+      "section": "Acceptable Use Policy",
+      "finding": "不正アクセス等は禁止。少量の自分の非機密Anchor用途を設計するが個別の契約適合性判断・承認は未実施。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "GH1",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+      "section": "Who can use / Do not allow bypassing / protection settings",
+      "finding": "Freeの公開repoで保護branch利用可能。既定でadmin等はbypass、管理者がルールを変更できるためWORMではない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "GH2",
+      "url": "https://docs.github.com/en/rest/git/refs#update-a-reference",
+      "section": "Update reference / fine-grained permissions / force",
+      "finding": "更新にContents writeが必要。force=falseでfast-forward。ref削除APIも存在。非fast-forward抑止とアプリrevision検査は別。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "GH3",
+      "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+      "section": "Primary and secondary rate limits",
+      "finding": "API上限あり。認証方式別・secondary limitsを守り、rate limit時はconsumer停止。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "GH4",
+      "url": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+      "section": "H API Terms",
+      "finding": "過剰利用による停止、規約・privacy条件に従う。トークン共有で制限を迂回しない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "CF1",
+      "url": "https://developers.cloudflare.com/d1/platform/pricing/",
+      "section": "Billing metrics / Free plan limits",
+      "finding": "Freeはread500万rows/day、write10万rows/day、storage計5GB。超過はquery失敗。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "CF2",
+      "url": "https://developers.cloudflare.com/d1/worker-api/d1-database/",
+      "section": "batch / withSession(first-primary)",
+      "finding": "batch transactionとprimaryからのsession開始を利用可能。独自の単調CAS APIは追加開発が必要。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "CF3",
+      "url": "https://developers.cloudflare.com/d1/reference/time-travel/",
+      "section": "Restore a database",
+      "finding": "管理権限で過去に復元可能。追記専用APIを作っても基盤がWORMになるわけではない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "CF4",
+      "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "section": "Workers Free / D1",
+      "finding": "Worker側quotaも別に適用。D1の無料量だけで全システム費用を決めない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "CF5",
+      "url": "https://www.cloudflare.com/terms/",
+      "section": "Suspension / termination / service changes",
+      "finding": "サービス変更・停止リスクあり。freeを無期限可用性保証と扱わない。",
+      "checked_date": "2026-11-08"
+    }
+  ],
+  "tests": {
+    "baseline_recorded_passed": 479,
+    "baseline_recorded_failed": 0,
+    "baseline_reused_not_rerun": true,
+    "baseline_file": "docs/cdk-readonly-tpm-nv-counter-contract-results-2026-11-08.json",
+    "current_targeted": {
+      "passed": 27,
+      "failed": 0,
+      "ignored": 1,
+      "isolation": {
+        "mechanism": "Linux seccomp",
+        "denied_syscalls": [
+          "socket",
+          "connect",
+          "bind",
+          "listen",
+          "accept",
+          "accept4",
+          "io_uring_setup",
+          "io_uring_enter",
+          "io_uring_register"
+        ],
+        "socket_probes": "IPv4/IPv6/Unix EPERM",
+        "socketpair_policy": "anonymous AF_UNIX local IPC only",
+        "verified": true
+      },
+      "cases": [
+        "acknowledging_forged_extension_is_not_authentication",
+        "advance_cannot_accept_old_backup",
+        "anchor_and_storage_rollback_together_remain_undetectable",
+        "audit_deleted_rejected_locally",
+        "audit_history_rollback_detected",
+        "audit_time_rewrite_with_rehash_detected",
+        "child_crash_retains_parent_anchor_and_requires_recovery_ack",
+        "concurrent_writer_blocked_while_guard_runs",
+        "forged_revision_with_rehashed_witness_detected",
+        "guard_receives_same_loaded_snapshot_and_blocks_consumer",
+        "identical_file_replacement_is_semantically_indistinguishable",
+        "incomplete_update_blocks_guard_and_recovery_requires_ack",
+        "invalid_revision_without_rehash_rejected_locally",
+        "legacy_unguarded_path_can_bypass_retained_anchor",
+        "matching_anchor_still_enforces_revocation",
+        "missing_anchor_denies_and_audits",
+        "normal_guarded_pipeline",
+        "normal_update_requires_explicit_acknowledgement",
+        "reenrollment_after_anchor_loss_is_not_safe_recovery",
+        "registry_file_swapped_after_open",
+        "registry_only_rollback",
+        "rejected_anchor_audit_failure_never_consumer",
+        "revocation_removed_at_same_height_detected",
+        "revoked_source_resurrection_detected",
+        "same_revision_different_history_extension_denied",
+        "simultaneous_rollback_detected_with_retained_anchor",
+        "witness_only_rollback"
+      ],
+      "scope": "EXISTING_MOCK_ROLLBACK_CASES_ONLY_NOT_EXTERNAL_SERVICE_PROOF",
+      "new_tests": 0,
+      "production_use_allowed": false
+    },
+    "new_tests": 0,
+    "reason": "Unchanged code; existing27 rollback cases are sufficient for current behavior, no additional simulated service claimed."
+  },
+  "preservation": {
+    "existing_files_hashed": 381,
+    "existing_files_modified": 0,
+    "external_writes": 0,
+    "accounts_created": 0,
+    "tpm_calls": 0,
+    "devnet_requests": 0,
+    "services_operated": 0,
+    "credentials_read": 0
+  },
+  "added_files": [
+    "docs/cdk-readonly-independent-anchor-selection-2026-11-08.md",
+    "docs/cdk-readonly-independent-anchor-selection-results-2026-11-08.json"
+  ]
+}

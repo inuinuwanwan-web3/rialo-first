@@ -1,0 +1,17 @@
+{
+  "policy_id": "synthetic-v1",
+  "scope": "offline_synthetic_fixture_only",
+  "producer_id": "repository-synthetic-observation-fixture",
+  "fixture": "tests/fixtures/observation_metadata/synthetic-1.json",
+  "sha256": "af5ef585f16b4b104d7380063d51da5c3c5b8a12e03f4522a4898b705a478bd5",
+  "target": "11111111111111111111111111111111",
+  "network": "devnet",
+  "operation": "account_lookup",
+  "source": {
+    "kind": "configured_rpc",
+    "endpoint": "http://devnet.rialo.io:4100",
+    "rpc_method": "getAccountInfo",
+    "transport": "bounded_http"
+  },
+  "production_source_authenticated": false
+}

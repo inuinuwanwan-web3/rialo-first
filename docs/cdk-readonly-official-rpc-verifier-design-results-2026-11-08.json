@@ -1,0 +1,514 @@
+{
+  "date": "2026-11-08",
+  "assessment": "PARTIAL",
+  "scope": "PUBLIC_DOCUMENT_RESEARCH_AND_OFFLINE_REGRESSION_ONLY",
+  "production_use_allowed": false,
+  "real_source_authentication": "UNVERIFIED",
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.rialo.io/for-devs",
+      "section": "Docs link / Rialo Read Path",
+      "access": "DIRECT_PUBLIC_PAGE",
+      "finding": "公式開発者ページからdocs.rialo.ioへの導線を確認。Read Pathの説明だけではRPC認証仕様を確定できない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.rialo.io/",
+      "section": "documentation entry",
+      "access": "ACCESS_LOGIN_REQUIRED",
+      "finding": "公開閲覧ではアクセス認証画面へ遷移。認証回避・ログインなし。RPC自体が同じ認証を必要とする証拠ではない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.rs/rialo-cdk/latest/rialo_cdk/constants/constant.URL_DEVNET.html",
+      "version": "0.18.1 (rendered header)",
+      "section": "URL_DEVNET / auto-generated from schema",
+      "access": "DIRECT_PUBLISHED_SDK_DOCUMENTATION",
+      "finding": "公開Rust SDK定数はhttp://devnet.rialo.io:4100。ローカル生成定数と一致。現在の稼働保証ではない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S4",
+      "url": "https://www.npmjs.com/package/%40rialo/ts-cdk",
+      "version": "0.18.1 (indexed README)",
+      "section": "Constants; Repository",
+      "access": "SEARCH_INDEXED_PUBLISHER_README; direct page 403",
+      "finding": "URL_DEVNETにhttps://devnet.rialo.io:4101を記載。repositoryはSubzeroLabs/rialo。配布SDK資料上のHTTPS候補であり、サービス稼働・証明書・正規移行の証明ではない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S5",
+      "url": "https://docs.rs/rialo-cdk/latest/rialo_cdk/",
+      "version": "0.18.1 (rendered header)",
+      "section": "Getting Started; ConfigHashPrefix description",
+      "access": "DIRECT_PUBLISHED_SDK_DOCUMENTATION",
+      "finding": "Getting Started例はhttps://api.devnet.rialo.xyz。例示URLを現行正規接続先に昇格しない。ConfigHashPrefixはチェーン間Tx replay protectionの説明であり、取得状態の正当性証明ではない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S6",
+      "url": "https://www.npmjs.com/package/%40rialo/frost-core",
+      "section": "Networks; chain definitions re-exported from ts-cdk",
+      "access": "SEARCH_INDEXED_PUBLISHER_README; direct page 403",
+      "finding": "Devnet chain IDとしてrialo:devnetを記載。設定・wallet namespace識別であり、台帳/genesisの暗号学的識別ではない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/SubzeroLabs/rialo",
+      "section": "repository landing",
+      "access": "404_PUBLIC_ACCESS",
+      "finding": "公開履歴を取得できず。非公開・削除・不存在のいずれかは断定しない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/SubzeroLabs",
+      "section": "public repositories visible on organization page",
+      "access": "DIRECT_PUBLIC_PAGE",
+      "finding": "閲覧可能な公開一覧から対象SDKの移行履歴を確定できなかった。全組織の非公開履歴を調べた意味ではない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S9",
+      "url": "https://www.rfc-editor.org/rfc/rfc9525",
+      "section": "1.1; 1.2; service identity verification",
+      "access": "DIRECT_STANDARD",
+      "finding": "TLSサービス名照合と証明書パス検証は必要。Rialoのサービス提供状況を示す資料ではない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "S10",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446",
+      "section": "Abstract; TLS 1.3 overview",
+      "access": "DIRECT_STANDARD",
+      "finding": "TLSの通信保護の一般的根拠として使用。Rialo採用バージョンは未確認。この公開ページには後継RFCへの案内があり、最新規格の確定としては扱わない。",
+      "checked_date": "2026-11-08"
+    }
+  ],
+  "local_evidence": [
+    {
+      "file": "src/bin/devnet_account.rs",
+      "line": 110,
+      "finding": "READ ONLY query。66行execute guard、176行JSON stdout。実保存schedulerなし"
+    },
+    {
+      "file": "src/bounded_http.rs",
+      "line": 84,
+      "finding": "SDK URL_DEVNETを使用。17行getAccountInfo allowlist、91-102行no_proxy/redirect/retry/timeout"
+    },
+    {
+      "file": "target/debug/build/rialo-cdk-13f613af066df994/out/url_constants.rs",
+      "line": 8,
+      "finding": "固定SDK生成HTTP URL_DEVNET"
+    },
+    {
+      "file": "/home/pc/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rialo-cdk-0.18.1/src/rpc/client.rs",
+      "line": 277,
+      "finding": "SDK TLS client設定はある。サーバの現行HTTPS提供証明ではない"
+    },
+    {
+      "file": "src/readonly_report/observation.rs",
+      "line": 27,
+      "finding": "ローカル観測metadata。暗号学的な取得元証明ではない"
+    },
+    {
+      "file": "examples/support/mock_source_adapter.rs",
+      "line": 144,
+      "finding": "型付き模擬peer結果とpayload/metadata binding。122行fixture登録、136行memory revision/失効、245行実UNVERIFIED/false"
+    },
+    {
+      "file": "examples/support/audited_observation_save.rs",
+      "line": 279,
+      "finding": "保存/監査/consumerの合成統合。595行inspect、665行未完了の自動replay禁止"
+    },
+    {
+      "file": "examples/support/gated_report_analysis.rs",
+      "line": 178,
+      "finding": "既存fixture検証入口。188行合成schema制限、166行既存解析consumerを再利用"
+    },
+    {
+      "file": "scripts/test_mock_source_adapter.py",
+      "line": 17,
+      "finding": "Linux seccompを継承しoffline cargo/CLI/既存264検査を実行"
+    }
+  ],
+  "findings": {
+    "canonical_current_rpc_endpoint": "UNKNOWN: published SDKs/examples differ; no service probe performed",
+    "https_documented_candidate": "https://devnet.rialo.io:4101",
+    "local_and_public_rust_sdk_url": "http://devnet.rialo.io:4100",
+    "rust_getting_started_example_url": "https://api.devnet.rialo.xyz",
+    "tls_service_certificate": "UNKNOWN; not contacted",
+    "authenticated_rpc_provisioning": "UNKNOWN",
+    "signed_rpc_response_or_state_proof": "UNKNOWN",
+    "configuration_chain_id": "rialo:devnet (publisher SDK README), devnet (local network label)",
+    "cryptographic_ledger_identity": "UNKNOWN",
+    "endpoint_migration_history": "UNKNOWN",
+    "official_trust_registry_update_revocation": "UNKNOWN"
+  },
+  "comparison": [
+    {
+      "option": "A",
+      "method": "公式HTTPS RPC + TLS検証",
+      "authenticity": "CA/hostname/有効期間等を検証した接続相手の認証。正規hostの公式確認が前提。",
+      "channel": "暗号化・通信中の整合性を保護",
+      "state_integrity": "相手の誤答・不正ノード・古い台帳は防げない",
+      "cost": "低〜中",
+      "difficulty": "中",
+      "official_support": "配布SDKにHTTPS記載あり。現行正規仕様・稼働はUNKNOWN",
+      "remaining_risk": "endpoint記述の不一致、CA/clock/失効方針、保存後の証跡binding",
+      "decision": "条件付き優先候補。今回は未採用・未接続"
+    },
+    {
+      "option": "B",
+      "method": "公式の認証付きRPC",
+      "authenticity": "方式不明。API key等はclient利用権の認証で、server/台帳の認証とは別",
+      "channel": "TLSの併用が必要",
+      "state_integrity": "client credential単独では状態の正しさを示さない",
+      "cost": "UNKNOWN（契約・発行・rotation次第）",
+      "difficulty": "UNKNOWN",
+      "official_support": "UNKNOWN",
+      "remaining_risk": "発行元・権限・更新/失効・server認証・料金の公式仕様不足",
+      "decision": "仕様待ち。credentials生成なし"
+    },
+    {
+      "option": "C",
+      "method": "署名付きデータ・検証可能な証明",
+      "authenticity": "署名者の信頼anchorと署名対象binding次第",
+      "channel": "署名だけでは秘匿なし。必要ならTLS併用",
+      "state_integrity": "署名者の主張と台帳proof検証を区別。後者にはroot/checkpointとproof仕様が必要",
+      "cost": "中〜高（方式未確定）",
+      "difficulty": "高/UNKNOWN",
+      "official_support": "RPC応答署名・状態proof・信頼rootの公式仕様はUNKNOWN",
+      "remaining_risk": "鍵失効、replay、canonical encoding、finality/ledger binding",
+      "decision": "独自公式仕様を発明せず保留"
+    },
+    {
+      "option": "D",
+      "method": "信頼済み中継サービス",
+      "authenticity": "中継運営者を別途信用する構成",
+      "channel": "TLSで中継まで保護。HTTP上流の問題を自動解消しない",
+      "state_integrity": "上流検証なしでは上流の不正状態を検出できない",
+      "cost": "高（サービス運用・監査・失効）",
+      "difficulty": "高",
+      "official_support": "今回調査で対象サービスの公式提供はUNKNOWN",
+      "remaining_risk": "追加trust boundary、relay障害、上流真正性、運用責任",
+      "decision": "今は新サービスを作らない"
+    },
+    {
+      "option": "E",
+      "method": "現行HTTP RPC",
+      "authenticity": "固定URLは接続先指定でありpeer認証なし",
+      "channel": "TLS保護なし",
+      "state_integrity": "HTTP200/JSON/hashは通信相手・台帳を証明しない",
+      "cost": "既存実装再利用は低い",
+      "difficulty": "低",
+      "official_support": "Rust0.18.1公開定数とローカル定数に記載",
+      "remaining_risk": "経路改変・偽装、盗聴、古い/誤った応答",
+      "decision": "本番認証済みsourceとして拒否"
+    }
+  ],
+  "recommendation": "A is a conditional transport design candidate only. No endpoint or production policy change. Official canonical endpoint/trust policy confirmation is prerequisite. TLS does not prove ledger state.",
+  "verifier_design": [
+    {
+      "step": "trust_registration",
+      "status": "DESIGN_ONLY",
+      "rule": "owner承認したsource_id/policy_id/revision、exact scheme-host-port、許可method、network label、認証方式、信頼anchor、取得根拠、有効期間、要求evidence levelを登録。JSON自己申告で登録しない。",
+      "dependencies": "正規接続先と管理者・承認経路の確定"
+    },
+    {
+      "step": "update_revocation",
+      "status": "DESIGN_ONLY; mock memory revision exists",
+      "rule": "承認された更新のみ、revision単調増加・rollback拒否・失効即拒否・期限切れ拒否。永続registryと再起動後の失効維持をテストする。",
+      "dependencies": "実registry権限/保護/配布手順。CA失効確認の方法・頻度・通信予算は別途決定"
+    },
+    {
+      "step": "transport_authentication",
+      "status": "DESIGN_ONLY",
+      "rule": "管理clientがTLS証明書パス/host/時刻を検証して結果を型付きevidenceとして発行。入力JSON内のauthenticated=trueを採用しない。証明書検証無効化・HTTP fallback禁止。",
+      "dependencies": "HTTPS endpoint公式確認・trust store/clock方針・制限付きclient試験"
+    },
+    {
+      "step": "bounded_transport",
+      "status": "EXISTING_HTTP_LIMITS_REUSABLE; HTTPS integration untested",
+      "rule": "最大1request、retry0、redirect禁止、total10秒/connect3秒/read3秒/body1MiBを継承。新接続先の自動許可や疎通はしない。",
+      "dependencies": "実通信は別承認。既存制限コードへの変更は今回なし"
+    },
+    {
+      "step": "receipt_binding",
+      "status": "DESIGN_ONLY; real evidence missing",
+      "rule": "受信bytesとsource/policy revision/endpoint/method/request id/target/network/取得開始完了を管理client evidenceへ結合。保存JSONだけで本物のreceiptを復元しない。",
+      "dependencies": "保存後も認証根拠を保持するローカルtrust boundaryと監査仕様"
+    },
+    {
+      "step": "network_address",
+      "status": "ADDRESS_VALIDATION_EXISTS; cryptographic network UNKNOWN",
+      "rule": "要求addressとreport targetを厳密照合。devnet/rialo:devnetは設定識別として検査し、genesis/rootの検証済み扱いにしない。",
+      "dependencies": "公式台帳識別方式・再初期化時のepoch/root変更方針。未確認RPCメソッドを仮定しない"
+    },
+    {
+      "step": "time_freshness",
+      "status": "EXISTING_EXPLICIT_TEST_CLOCK; production clock pending",
+      "rule": "取得完了時刻で判断毎に再評価。欠損/不正/未来/stale/unknown拒否。許容鮮度は用途ownerが決定し、保存時刻や古いfresh結果を流用しない。",
+      "dependencies": "trusted clock/skew/用途SLO"
+    },
+    {
+      "step": "separate_verdicts",
+      "status": "DESIGN_ONLY",
+      "rule": "transport_peer_verified/producer_attestation_verified/ledger_identity_verified/state_proof_verified/freshness_verifiedを別々に保持。TLS成功をstate proofへ昇格しない。",
+      "dependencies": "consumerが必要とする保証範囲の明文化"
+    },
+    {
+      "step": "audit",
+      "status": "EXISTING_MOCK_AUDIT; production hardening pending",
+      "rule": "run id/時刻/hash/policy revision/非秘密の検証結果/拒否理由を耐久記録。引渡し前intentと引渡し後結果を区別し、監査失敗や不明結果で成功/自動再送にしない。",
+      "dependencies": "同UID再hash/同時rollbackに強いanchor、retention/rotation/容量/復旧承認"
+    },
+    {
+      "step": "consumer_admission",
+      "status": "MOCK_ONLY; production denied",
+      "rule": "承認された要求evidence levelの全成立、schema/target/network/freshness/hash/重複/保存/監査の全通過時だけ同一snapshotを渡す。未認証・未知・失効・proof不足でfail-closed。Mock成功は本番へ昇格しない。",
+      "dependencies": "本番consumer owner/callsiteと唯一の入口。production_use_allowed=false維持"
+    }
+  ],
+  "regression": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_mock_source_adapter.py --output <new temporary JSON>",
+    "existing_mock_unit_passed": 22,
+    "existing_mock_cli_passed": 16,
+    "previous_regression_passed": 264,
+    "total_passed": 302,
+    "total_failed": 0,
+    "new_tests_added": 0,
+    "isolation": {
+      "mechanism": "Linux seccomp",
+      "denied_syscalls": [
+        "socket",
+        "connect",
+        "bind",
+        "listen",
+        "accept",
+        "accept4",
+        "io_uring_setup",
+        "io_uring_enter",
+        "io_uring_register"
+      ],
+      "socket_probes": "IPv4/IPv6/Unix EPERM",
+      "socketpair_policy": "anonymous AF_UNIX local IPC only",
+      "verified": true
+    },
+    "raw_result": {
+      "assessment": "PASS for offline Mock implementation",
+      "scope": "OFFLINE_MOCK_ONLY; official real-source authentication UNKNOWN",
+      "isolation": {
+        "mechanism": "Linux seccomp",
+        "denied_syscalls": [
+          "socket",
+          "connect",
+          "bind",
+          "listen",
+          "accept",
+          "accept4",
+          "io_uring_setup",
+          "io_uring_enter",
+          "io_uring_register"
+        ],
+        "socket_probes": "IPv4/IPv6/Unix EPERM",
+        "socketpair_policy": "anonymous AF_UNIX local IPC only",
+        "verified": true
+      },
+      "new_unit_passed": 22,
+      "new_unit_failed": 0,
+      "ignored_child_driver": 1,
+      "new_cli_passed": 16,
+      "new_cli_failed": 0,
+      "cases": [
+        {
+          "case": "normal_mock_source",
+          "result": "PASS",
+          "status": "complete",
+          "reason": "analysis_and_audit_complete",
+          "mock_authentication": "SIMULATED_SUCCESS",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "duplicate_input",
+          "result": "PASS",
+          "status": "rejected",
+          "reason": "input_already_attempted",
+          "mock_authentication": "SIMULATED_SUCCESS",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "newer_synthetic_observation",
+          "result": "PASS",
+          "status": "complete",
+          "reason": "analysis_and_audit_complete",
+          "mock_authentication": "SIMULATED_SUCCESS",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "unregistered_source",
+          "result": "PASS",
+          "status": "rejected",
+          "reason": "mock_source_unregistered",
+          "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "authentication_failed",
+          "result": "PASS",
+          "status": "rejected",
+          "reason": "mock_authentication_failed",
+          "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "authentication_unknown",
+          "result": "PASS",
+          "status": "rejected",
+          "reason": "mock_authentication_unknown",
+          "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "tampered",
+          "result": "PASS",
+          "status": "rejected",
+          "reason": "mock_payload_binding_mismatch",
+          "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "malformed",
+          "result": "PASS",
+          "status": "rejected",
+          "reason": "invalid_json",
+          "mock_authentication": "SIMULATED_SUCCESS",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "unknown_freshness",
+          "result": "PASS",
+          "status": "rejected",
+          "reason": "not_completed_observation",
+          "mock_authentication": "SIMULATED_SUCCESS",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "self_claim_not_authentication",
+          "result": "PASS",
+          "status": "rejected",
+          "reason": "mock_authentication_failed",
+          "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "stale",
+          "result": "PASS",
+          "status": "rejected",
+          "reason": "age_limit_exceeded",
+          "mock_authentication": "SIMULATED_SUCCESS",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "future_time",
+          "result": "PASS",
+          "status": "rejected",
+          "reason": "future_timestamp",
+          "mock_authentication": "SIMULATED_SUCCESS",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "expired_policy",
+          "result": "PASS",
+          "status": "rejected",
+          "reason": "mock_policy_expired",
+          "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "unknown_scenario",
+          "result": "PASS",
+          "status": "rejected",
+          "reason": "invalid_arguments",
+          "mock_authentication": null,
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "invalid_clock",
+          "result": "PASS",
+          "status": "rejected",
+          "reason": "mock_invalid_evaluation_time",
+          "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+          "real_authentication_verified": false,
+          "production_use_allowed": false
+        },
+        {
+          "case": "missing_arguments",
+          "result": "PASS",
+          "status": "rejected",
+          "production_use_allowed": false
+        }
+      ],
+      "existing_passed": 264,
+      "existing_failed": 0,
+      "new_controlled_child_kills": 1,
+      "existing_controlled_child_kills": 10,
+      "new_rpc_http": 0,
+      "production_service_operations": 0,
+      "real_authentication_verified": false,
+      "production_use_allowed": false,
+      "trust_scope": "Compiled test source registry and typed simulated peer outcome separate from JSON; no real proof verification, key material, network transport or production registry."
+    }
+  },
+  "preservation": {
+    "existing_hashed_files": 343,
+    "hash_mismatches": 0,
+    "preexisting_git_changes_preserved": true,
+    "new_report_files_only": true
+  },
+  "safety": {
+    "public_document_browsing": true,
+    "devnet_rpc_or_http_requests": 0,
+    "offline_test_external_network_requests": 0,
+    "production_service_operations": 0,
+    "production_configuration_changes": 0,
+    "credentials_created_or_recorded": false,
+    "commits_pushes_notion_writes": 0,
+    "account_cause_investigation": "PAUSED_UNKNOWN; not resumed"
+  },
+  "next_minimum_work": {
+    "scope": "オフラインのtyped evidence/policy evaluatorと拒否fixture。通信相手認証・producer認証・台帳証明の判定を分離。既存Mock/解析を維持し実認証を捏造しない。",
+    "estimate": "実装/否定試験1〜2人日（目安）。公式資料/運用trust契約レビュー0.5〜1人日、回答待ち除外。実TLS adapterや本番接続は別作業。",
+    "prerequisites": [
+      "正規HTTPS endpointと運営者の公式確認",
+      "consumerの必要evidence levelとowner承認",
+      "registry更新/失効owner・trusted clock・保存後binding契約"
+    ],
+    "tests_to_add_next": [
+      "未登録/期限切れ/失効/古いrevision拒否",
+      "self-claim/hash一致でauth成功へ昇格不可",
+      "TLS peer成功でもstate proof未確認を維持",
+      "endpoint/method/address/network/time/payload不一致拒否",
+      "audit失敗/unknownでconsumer未呼出"
+    ],
+    "production_connectable": false
+  }
+}

@@ -1,0 +1,392 @@
+{
+  "date": "2026-11-08",
+  "assessment": "PARTIAL",
+  "source_authentication": [
+    {
+      "part": "接続先/取得方法",
+      "state": "実装済み",
+      "finding": "SDK URL_DEVNET固定のgetAccountInfo。明示executeが必要。bounded経路はredirect/retry禁止と制限あり。HTTP endpoint固定はpeer認証ではない。",
+      "refs": [
+        "src/bin/devnet_account.rs:110",
+        "src/bounded_http.rs:84",
+        "target/debug/build/rialo-cdk-13f613af066df994/out/url_constants.rs:8"
+      ]
+    },
+    {
+      "part": "JSON/取得元metadata",
+      "state": "実装済み",
+      "finding": "--jsonと--observation-metadataで共通reportとsource/取得開始完了/record時刻を出力。metadataはローカルの主張で署名された証跡ではない。",
+      "refs": [
+        "src/bin/devnet_account.rs:176",
+        "src/readonly_report/observation.rs:27"
+      ]
+    },
+    {
+      "part": "本番RPC peer/producer認証",
+      "state": "未実装",
+      "finding": "調査したproducer/transport/wrapperに認証証跡の検証とdataへのbindingなし。固定URL/HTTP200/account owner/SHA256を取得元認証へ昇格しない。",
+      "refs": [
+        "src/bounded_http.rs:91",
+        "examples/support/gated_report_analysis.rs:188"
+      ]
+    },
+    {
+      "part": "認証の外部契約",
+      "state": "外部仕様待ち",
+      "finding": "利用可能な認証済みtransportまたは第三者検証可能なreceipt、信頼anchorとowner、server/producer identity、時刻/ledger bindingの公式・運用仕様が資料中で確定していない。未確認は外部機能不存在の断定ではない。",
+      "refs": [
+        "docs/cdk-readonly-audited-observation-save-2026-11-08.md:112",
+        "src/readonly_report/observation.rs:27"
+      ]
+    },
+    {
+      "part": "未認証/未登録の拒否",
+      "state": "実装済み・合成範囲限定",
+      "finding": "現wrapperはsynthetic-v1/v2のみ受入れ。本番データの認証経路はなく、UNVERIFIEDとproduction_use_allowed=falseを維持。",
+      "refs": [
+        "examples/support/gated_report_analysis.rs:188",
+        "examples/support/audited_observation_save.rs:220"
+      ]
+    }
+  ],
+  "endpoint": {
+    "configured": "http://devnet.rialo.io:4100",
+    "generated_sdk_evidence": "target/debug/build/rialo-cdk-13f613af066df994/out/url_constants.rs:8",
+    "note": "固定URL/HTTP接続とpeer/producer認証は別。HTTPSやreceiptの提供可否を新規通信で調べていない。"
+  },
+  "producer_storage_consumer": [
+    {
+      "stage": "DevNet producer",
+      "classification": "VERIFIED",
+      "evidence": "src/bin/devnet_account.rs:110",
+      "io": "public address/flags → AccountObservation。過去実行記録あり。今回取得しない。",
+      "execution": "明示1起動1観測、schedulerなし"
+    },
+    {
+      "stage": "JSON生成",
+      "classification": "VERIFIED",
+      "evidence": "src/bin/devnet_account.rs:176",
+      "io": "Report/Tracking → stdout common JSON。caller=devnet_account main。",
+      "execution": "自動ファイル名/保存なし"
+    },
+    {
+      "stage": "保存CLI",
+      "classification": "VERIFIED_FIXTURE_ONLY",
+      "evidence": "examples/cdk_save_observation.rs:5",
+      "io": "合成stdin →明示private directory/observation.json。caller=手動CLI/試験。",
+      "execution": "呼出時のみ、定期更新なし"
+    },
+    {
+      "stage": "監査付き保存",
+      "classification": "VERIFIED_FIXTURE_ONLY",
+      "evidence": "examples/support/audited_observation_save.rs:222",
+      "io": "合成stdin →store/data/observation.json + store/audit.json。checkpoint/errorで安全停止。",
+      "execution": "専用rootとrun-idを明示。既存flat storeの自動移行なし"
+    },
+    {
+      "stage": "形式/鮮度/source検証",
+      "classification": "VERIFIED_FIXTURE_ONLY",
+      "evidence": "examples/support/gated_report_analysis.rs:188",
+      "io": "schema/target/source/time/digest →gateまたは拒否。",
+      "execution": "毎回caller now/max-age。実source policy未登録"
+    },
+    {
+      "stage": "consumer引渡し",
+      "classification": "VERIFIED_FIXTURE_ONLY",
+      "evidence": "examples/support/gated_report_analysis.rs:166",
+      "io": "同一検証済みbytesをprivate snapshotへ渡して既存analyzeを呼ぶ。",
+      "execution": "自動再解析なし。consumer失敗は成功にしない"
+    },
+    {
+      "stage": "本番実接続",
+      "classification": "MISSING_OR_UNKNOWN",
+      "evidence": "examples/support/audited_observation_save.rs:222",
+      "io": "実producerから保存CLIへの本番orchestration・writer owner・Agent callsite未特定。",
+      "execution": "本番保存先/周期・実Agent consumer・認証契約UNKNOWN"
+    }
+  ],
+  "safety_10": [
+    {
+      "id": "1",
+      "topic": "未認証データ拒否",
+      "rating": "PARTIAL",
+      "finding": "合成policy以外は拒否。本番sourceを認証して受け入れる経路は未実装。",
+      "evidence": [
+        "examples/support/gated_report_analysis.rs:188",
+        "examples/support/audited_observation_save.rs:220"
+      ]
+    },
+    {
+      "id": "2",
+      "topic": "stale/unknown拒否",
+      "rating": "PASS",
+      "finding": "指定now/max-age下で拒否。現在時刻の真正性/運用SLOは別途未検証。",
+      "evidence": [
+        "examples/support/observation_freshness.rs:50",
+        "examples/support/agent_observation_gate.rs:29"
+      ]
+    },
+    {
+      "id": "3",
+      "topic": "改ざん検出",
+      "rating": "PARTIAL",
+      "finding": "pinned fixture hash/監査checksum/片側rollbackは検出。再hashやaudit+data同時rollbackは未保証。",
+      "evidence": [
+        "examples/support/audited_observation_save.rs:171",
+        "tests/audited_observation_save.rs:149",
+        "tests/audited_observation_save.rs:449"
+      ]
+    },
+    {
+      "id": "4",
+      "topic": "不正JSON・欠損・型不一致",
+      "rating": "PASS",
+      "finding": "既存schema/required/type検証でconsumer前に拒否。",
+      "evidence": [
+        "src/offline_reports/mod.rs:196",
+        "examples/support/gated_report_analysis.rs:178"
+      ]
+    },
+    {
+      "id": "5",
+      "topic": "重複処理防止",
+      "rating": "PARTIAL",
+      "finding": "同storeのID/入力hash保持・並列lockは実装。store削除/別store/迂回のglobal保証やexactly-onceはない。",
+      "evidence": [
+        "examples/support/audited_observation_save.rs:257",
+        "tests/audited_observation_save.rs:160"
+      ]
+    },
+    {
+      "id": "6",
+      "topic": "保存途中の異常終了",
+      "rating": "PASS",
+      "finding": "隔離childの10停止点で正常旧/完全新dataを保持。実停電/hardware故障は未資格化。",
+      "evidence": [
+        "tests/audited_observation_save.rs:379",
+        "examples/support/safe_observation_save.rs:214"
+      ]
+    },
+    {
+      "id": "7",
+      "topic": "復旧時の誤成功防止",
+      "rating": "PASS",
+      "finding": "inspectは未完了/UNKNOWNを成功にせず、自動再実行を拒否。運用再開/保留解除は未実装。",
+      "evidence": [
+        "examples/support/audited_observation_save.rs:500",
+        "examples/support/audited_observation_save.rs:464"
+      ]
+    },
+    {
+      "id": "8",
+      "topic": "監査整合性",
+      "rating": "PARTIAL",
+      "finding": "atomic保存/順序/ID/checksum/data帰属を確認。外部認証/anchor・改ざん防止保証なし。",
+      "evidence": [
+        "examples/support/audited_observation_save.rs:171",
+        "examples/support/audited_observation_save.rs:69"
+      ]
+    },
+    {
+      "id": "9",
+      "topic": "保存期間・容量・削除",
+      "rating": "PARTIAL",
+      "finding": "128recordsで停止。自動期限切れ/削除なし。archive/rotation/正式retention未定義。",
+      "evidence": [
+        "examples/support/audited_observation_save.rs:18",
+        "examples/support/audited_observation_save.rs:289"
+      ]
+    },
+    {
+      "id": "10",
+      "topic": "consumer誤引渡し防止",
+      "rating": "PASS",
+      "finding": "このfixture入口では全検証・耐久監査通過時だけ同一bytesを解析。実consumer契約/迂回防止はUNKNOWN。",
+      "evidence": [
+        "examples/support/audited_observation_save.rs:464",
+        "examples/support/gated_report_analysis.rs:166"
+      ]
+    }
+  ],
+  "priorities": [
+    {
+      "priority": "A",
+      "item": "認証契約と検証adapter",
+      "required": "認証済み接続または検証可能な取得receiptの仕様を確定し、hash/network/target/method/timeへ結合。証拠なし・自己申告だけは必ず拒否。",
+      "targets": [
+        "新規source verification module（名称未確定、今回は作成しない）",
+        "examples/support/gated_report_analysis.rs",
+        "src/bounded_http.rs（方式合意時のみ検討）"
+      ],
+      "tests": [
+        "自己申告source/hash一致だけでは認証不可",
+        "proofとdata/network/target/time不一致拒否",
+        "fixture modeでproduction=true禁止",
+        "期限切れ/未知anchor拒否"
+      ],
+      "dependencies": "信頼anchor/ownerと利用可能な認証方式の仕様。現在のHTTP URLだけでは成立しない。"
+    },
+    {
+      "priority": "A",
+      "item": "実producer→保存→consumer契約",
+      "required": "実行主体・入力保存先・実consumerの用途/ownerを確定。認証証跡付き同一snapshotだけを既存保存/解析へ渡す限定orchestratorを設計。",
+      "targets": [
+        "src/bin/devnet_account.rs",
+        "examples/cdk_audited_observation.rs",
+        "examples/support/audited_observation_save.rs"
+      ],
+      "tests": [
+        "producer非0/出力欠損で保存・consumer禁止",
+        "同一bytes/proof binding",
+        "解析/監査失敗は非0",
+        "raw/cached fallback禁止"
+      ],
+      "dependencies": "実latest-data consumer未特定。report_analysisは実装済みだが歴史解析。実通信/本番接続は別承認。"
+    },
+    {
+      "priority": "A",
+      "item": "時計・鮮度と迂回防止",
+      "required": "用途別max-age、trusted clock/skew、判断毎再評価、唯一のlatest-data入口を確定。任意の過去now/古いAdmissionで本番判定できないようにする。",
+      "targets": [
+        "examples/support/observation_freshness.rs",
+        "examples/cdk_audited_observation.rs",
+        "src/readonly_report/observation.rs"
+      ],
+      "tests": [
+        "clock rollback/skew",
+        "保存/監査時刻でageを更新しない",
+        "cache/raw bypass拒否",
+        "account/Tx/actionの誤保証禁止"
+      ],
+      "dependencies": "consumer要件・時計信頼境界。7000msは合成試験値のみ。"
+    },
+    {
+      "priority": "B",
+      "item": "明示的な保留解除・復旧",
+      "required": "UNKNOWNの手動確認・解析しない確定/保留継続などを耐久監査する手順。副作用不明で再実行しない。",
+      "targets": [
+        "examples/support/audited_observation_save.rs",
+        "tests/audited_observation_save.rs"
+      ],
+      "tests": [
+        "全kill点からの明示解決",
+        "誤ったsuccess/再解析なし",
+        "audit/data不整合時は停止"
+      ],
+      "dependencies": "operator責任、consumer idempotency契約。exactly-onceを前提にしない。"
+    },
+    {
+      "priority": "B",
+      "item": "監査archive・容量・dedup保持",
+      "required": "128recordsを超える運用の保持/削除/archivalと、archiveをまたぐdedupキー保持を定義。",
+      "targets": [
+        "examples/support/audited_observation_save.rs",
+        "scripts/test_audited_observation_save.py"
+      ],
+      "tests": [
+        "cap境界/rotation失敗",
+        "archive後の重複拒否",
+        "監査欠落/改ざん/rollback検出範囲"
+      ],
+      "dependencies": "正式retention/容量・外部anchorと権限の方針。現状削除はしない。"
+    },
+    {
+      "priority": "B",
+      "item": "監査保護と長期health運用",
+      "required": "脅威モデルに応じた外部audit anchor/閲覧更新権限、周期的health評価、実storage故障/並行writer運用を検証。",
+      "targets": [
+        "examples/support/audited_observation_save.rs",
+        "scripts/test_audited_observation_save.py",
+        "運用設計資料"
+      ],
+      "tests": [
+        "整合したaudit+data rollbackの脅威",
+        "clock/overdue監視",
+        "disk-full/power-loss相当/長時間",
+        "他writer排他"
+      ],
+      "dependencies": "外部仕様/運用owner。 hostile rollbackを許容できない場合はBからAへ繰上げ。サービス/通知変更は今回禁止。"
+    },
+    {
+      "priority": "C",
+      "item": "scope拡張・利便性",
+      "required": "需要が確認された場合だけstatus/history等の共通report、schema配布、診断表示を拡張。",
+      "targets": [
+        "examples/support/observation_freshness.rs",
+        "examples/support/gated_report_analysis.rs",
+        "関連tests/docs"
+      ],
+      "tests": [
+        "operation間の誤適用拒否",
+        "後方互換",
+        "上限/性能"
+      ],
+      "dependencies": "実需要。旧DevNet原因調査を再開する根拠にはしない。"
+    }
+  ],
+  "estimate": {
+    "basis": "1人の実装工数の概算。外部仕様/owner合意の待ち時間、本番・実通信検証は含まない。",
+    "next_minimum": "source/consumer信頼契約を先に文書化し、方式確定後にfail-closedのproof interfaceとmock-only検証adapterを既存wrapperへ接続する案。実認証の成立前はproduction_use_allowed=false。",
+    "contract_only": "0.5〜1人日",
+    "mock_interface_and_negative_tests_after_contract": "1〜2人日",
+    "actual_authentication_adapter": "方式と仕様未確定のため確定不可。仕様/検証材料が揃った場合の初期見積り2〜5人日、再見積りが必要。",
+    "not_implemented_now": true
+  },
+  "verification": {
+    "executed_registered_tests": 254,
+    "executed_cli_cases": 10,
+    "total_success": 264,
+    "total_failed": 0,
+    "controlled_child_kill_cases": 10,
+    "ignored_child_driver": 1,
+    "new_tests_added": 0,
+    "isolation": {
+      "mechanism": "Linux seccomp",
+      "denied_syscalls": [
+        "socket",
+        "connect",
+        "bind",
+        "listen",
+        "accept",
+        "accept4",
+        "io_uring_setup",
+        "io_uring_enter",
+        "io_uring_register"
+      ],
+      "socket_probes": "IPv4/IPv6/Unix EPERM",
+      "socketpair_policy": "anonymous AF_UNIX local IPC only",
+      "verified": true
+    },
+    "baseline_source_hashes_match_previous_report": true
+  },
+  "added_files": [
+    "docs/cdk-readonly-real-source-connection-conditions-2026-11-08.md",
+    "docs/cdk-readonly-real-source-connection-conditions-results-2026-11-08.json"
+  ],
+  "code_settings_modified": [],
+  "preservation": {
+    "existing_files_unchanged": 334,
+    "unrelated_uncommitted_changes_preserved": true
+  },
+  "safety": {
+    "production_use_allowed": false,
+    "new_rpc_http": 0,
+    "new_tx": 0,
+    "wallet_sign_transfer_private_key": 0,
+    "agp_telegram_latch_operations": 0,
+    "production_agent_or_consumer_started": 0,
+    "service_settings_changes": 0,
+    "github_notion_writes": 0
+  },
+  "production_ready": false,
+  "account_investigation": "PAUSED_UNKNOWN unchanged",
+  "evidence_hashes": {
+    "src/bin/devnet_account.rs": "cbeb42add3e648c15e8c7caa10131cedef726951b08756d7d16aed5fd39fba01",
+    "src/account_readonly.rs": "aebf4bb898366b1c211484efdc4e2e3a65897f7e3c45f33893fea59c3f8f25b2",
+    "src/bounded_http.rs": "48393b1a51f343865e35e8b8689625882b86fa251665799437c6b36ec2870179",
+    "examples/support/gated_report_analysis.rs": "0a6c4f742e7ed6f6b657e12f0459ca01fcaa0be58204ec8ba907818c3db9416c",
+    "examples/support/audited_observation_save.rs": "bbf3e1588cbab415bcf37a33f617ce46733131f3b0ee377077fda7742b81a22c",
+    "scripts/test_audited_observation_save.py": "ea18bb5c65c41663a2b75571252633a8c60a949973d5015f5d2416c9d1152b98"
+  },
+  "report_scope": "Current local source/records only; no external specifications fetched, no runtime service probing or source acquisition."
+}

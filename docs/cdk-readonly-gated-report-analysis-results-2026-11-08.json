@@ -1,0 +1,256 @@
+{
+  "assessment": "PASS",
+  "scope": "offline fixture-only wrapper integration",
+  "isolation": {
+    "mechanism": "Linux seccomp",
+    "denied_syscalls": [
+      "socket",
+      "connect",
+      "bind",
+      "listen",
+      "accept",
+      "accept4",
+      "io_uring_setup",
+      "io_uring_enter",
+      "io_uring_register"
+    ],
+    "socket_probes": "IPv4/IPv6/Unix EPERM",
+    "socketpair_policy": "anonymous AF_UNIX local IPC only",
+    "verified": true
+  },
+  "new_unit_passed": 22,
+  "new_unit_failed": 0,
+  "wrapper_cli_passed": 16,
+  "wrapper_cli_failed": 0,
+  "cases": [
+    {
+      "case": "normal_fresh_absence",
+      "result": "PASS",
+      "exit": 0,
+      "reason": "all_offline_fixture_checks_passed",
+      "consumer_invoked": true,
+      "source_unchanged": true
+    },
+    {
+      "case": "stale",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "gate_denied",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "unknown",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "gate_denied",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "future",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "gate_denied",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "wrong_target",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "target_mismatch",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "unknown_source",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "invalid_observation_source",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "tampered_slot",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "integrity_mismatch",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "bad_json",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "invalid_json",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "missing_field",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "invalid_timestamp",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "cached_gate_as_input",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "unsupported_schema",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "same_input_later",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "gate_denied",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "unknown_policy",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "untrusted_source_policy",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "bad_policy_time",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "gate_denied",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "size_limit",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "file_size_limit",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "symlink_rejected",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "regular_file_required",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    },
+    {
+      "case": "injected_command_field",
+      "result": "PASS",
+      "exit": 2,
+      "reason": "integrity_mismatch",
+      "consumer_invoked": false,
+      "source_unchanged": true
+    }
+  ],
+  "previous_contract_passed": 13,
+  "previous_e2e_passed": 16,
+  "previous_regression_passed": 118,
+  "previous_failed": 0,
+  "network_communications": 0,
+  "production_services_changed": 0,
+  "consumer": "Existing offline_reports::analyze, same implementation as report_analysis; no subprocess command selected by input.",
+  "trust_limit": "Explicit compiled synthetic-v1 fixture identity/source/hash policy only. No production acquisition authentication or live consumer connection.",
+  "threshold": "Explicit test max-age7000ms, not a production SLO",
+  "date": "2026-11-08",
+  "source_refs": {
+    "read": "examples/support/gated_report_analysis.rs:24",
+    "process": "examples/support/gated_report_analysis.rs:99",
+    "gate": "examples/support/gated_report_analysis.rs:133",
+    "digest": "examples/support/gated_report_analysis.rs:140",
+    "consumer": "examples/support/gated_report_analysis.rs:166",
+    "existing_consumer": "src/bin/report_analysis.rs:28",
+    "policy": "tests/fixtures/trusted_sources/synthetic-v1.json:1"
+  },
+  "flow": [
+    "Single explicit local JSON <=1MiB, regular-file/symlink/path checks, bounded read-once snapshot",
+    "Reuse existing common JSON parser and explicit required-type checks",
+    "Compare expected address and compiled fixture policy identity/network/operation/source/transport",
+    "Re-run existing freshness/Agent gate with explicit now/max-age; no previous admission accepted",
+    "Compare exact input SHA256 against independently compiled synthetic fixture policy",
+    "Only then call existing offline_reports::analyze through same-byte private snapshot; no external command or conversion",
+    "Return separate structured decision/gate/hash/analysis; reject with nonzero exit"
+  ],
+  "trust_policy": {
+    "id": "synthetic-v1",
+    "scope": "offline_synthetic_fixture_only",
+    "registration": "tests/fixtures/trusted_sources/synthetic-v1.json",
+    "runtime_policy_files_or_arbitrary_commands_allowed": false,
+    "production_source_authentication_verified": false,
+    "explanation": "Source identity/method/transport and exact pinned fixture bytes must all match. SHA256 alone or declared RPC labels are not source authentication; real/unregistered reports fail closed. Only explicit fixture-mode invocation supported."
+  },
+  "consumer_integration": {
+    "consumer": "existing offline_reports::analyze implementation used by report_analysis",
+    "invocation": "in-process Rust call; no process selected by input",
+    "input": "same validated original bytes copied to 0700 private temporary directory/0600 create-new JSON; no format conversion",
+    "failure": "error/panic/invalid result returns consumer_failed or invalid_consumer_result, no analysis",
+    "historical_cli_unchanged": true
+  },
+  "fixtures_and_time": {
+    "original_fixture": "tests/fixtures/observation_metadata/synthetic-1.json",
+    "explicit_test_now": "1970-01-01T00:00:09.000Z",
+    "explicit_test_max_age_ms": 7000,
+    "production_default": null,
+    "clock_trust": "caller_supplied; not authenticated/current-time enforcement"
+  },
+  "tests": {
+    "new_unit_passed": 22,
+    "new_cli_integration_passed": 16,
+    "previous_contract_passed": 13,
+    "previous_e2e_passed": 16,
+    "previous_regression_passed": 118,
+    "final_total_passed": 185,
+    "final_total_failed": 0,
+    "initial_run": "21 passed/1 failed: unknown_source test expected wrapper untrusted_source, but shared validator correctly rejected first with invalid_observation_source. Test expectation corrected; no validator relaxation."
+  },
+  "files": {
+    "added": [
+      "examples/cdk_gated_report_analysis.rs",
+      "examples/support/gated_report_analysis.rs",
+      "tests/gated_report_analysis.rs",
+      "tests/fixtures/trusted_sources/synthetic-v1.json",
+      "scripts/test_gated_report_analysis.py",
+      "docs/cdk-readonly-gated-report-analysis-2026-11-08.md",
+      "docs/cdk-readonly-gated-report-analysis-results-2026-11-08.json"
+    ],
+    "modified": []
+  },
+  "preservation": {
+    "existing_files_unchanged": 314,
+    "unrelated_uncommitted_changes_preserved": true
+  },
+  "production_ready": false,
+  "limitations": [
+    "Only compiled synthetic-v1 trusted fixture policy is supported; no production source identity/manifest provisioning or authentication.",
+    "Caller must supply a suitable current clock and max-age on every invocation. No wall-clock authenticity or production SLO established.",
+    "Linux local regular-file checks and private snapshots are not qualification against a malicious same-UID process, filesystem ancestor race or production storage lifecycle.",
+    "In-process consumer failure/panic is covered; process kill/abort/OOM cannot emit structured JSON and requires external caller fail-closed handling.",
+    "No real Agent, new data acquisition, automatic writer, scheduler, live service or AGP integration."
+  ],
+  "safety": {
+    "new_network_communication": 0,
+    "production_services_changed": 0,
+    "production_agent_connected": 0,
+    "sign_transfer_private_key": 0,
+    "agp_telegram_operations": 0,
+    "github_notion_writes": 0,
+    "existing_settings_changes": 0
+  },
+  "next_priority": "Define a real consumer owner/use case and authenticated source/trust-provisioning contract before extending beyond fixture-only mode. Do not deploy or resume DevNet cause investigation automatically.",
+  "implementation_hashes": {
+    "examples/cdk_gated_report_analysis.rs": "563c60b594519d59d974dcc01815911bc140056b4a4881dced6ffca7724fee52",
+    "examples/support/gated_report_analysis.rs": "47e6436835b7915740e416272968c467cb59b0b6670e6c059a4b3b42afb23ac5",
+    "tests/gated_report_analysis.rs": "69b5de9cd2a0851c581f91bca25ef3b506bff6a044ebc1c3b97a845778526687",
+    "tests/fixtures/trusted_sources/synthetic-v1.json": "60e4328c51e806e57ab60c005d579cacc6a217c3759dd6bd018dbeefef520b4a",
+    "scripts/test_gated_report_analysis.py": "f246edeea8a874181e7a153e06a13dbbfeaa0fb9e5921ce19f6e281044766ae0"
+  }
+}

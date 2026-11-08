@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "network": "devnet",
+  "operation": "account_lookup",
+  "timestamp_utc": "2026-11-01T05:59:48.109Z",
+  "status": "not_found",
+  "context": {
+    "slot": 6568878
+  },
+  "data": {
+    "address": "11111111111111111111111111111111",
+    "account": null
+  },
+  "error": null,
+  "transport": "bounded_http",
+  "http": {
+    "status": 200,
+    "body_bytes": 106,
+    "body_limit": 1048576,
+    "request_id": 1,
+    "jsonrpc_version": "2.0"
+  },
+  "query_attempted": true,
+  "verification": "not_asserted"
+}

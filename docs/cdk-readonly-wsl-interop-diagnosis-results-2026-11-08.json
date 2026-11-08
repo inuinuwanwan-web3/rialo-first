@@ -1,0 +1,655 @@
+{
+  "date": "2026-11-08",
+  "assessment": "PARTIAL",
+  "production_use_allowed": false,
+  "source_authentication": "UNVERIFIED",
+  "interop_direct_cause": "Sandbox AF_VSOCK creation denied EPERM before Windows/helper entry",
+  "wsl_disabled_or_broken": "REJECTED_FOR_THIS_ENVIRONMENT: outside binfmt enabled and PowerShell/Helper launched",
+  "helper_second_stage": "elevated_token_rejected; intended guard, not interop failure",
+  "current_tpm_state": "UNKNOWN",
+  "independent_anchor_verified": false,
+  "sandbox_environment": {
+    "/proc/sys/fs/binfmt_misc/WSLInterop": {
+      "state": "NOT_READABLE",
+      "errno": 2
+    },
+    "/proc/sys/fs/binfmt_misc/status": {
+      "state": "NOT_READABLE",
+      "errno": 2
+    },
+    "/etc/wsl.conf": "[boot]\nsystemd=true\n\n[user]\ndefault=pc\n",
+    "/proc/sys/kernel/osrelease": "6.18.33.2-microsoft-standard-WSL2\n",
+    "proc_security": [
+      "NoNewPrivs:\t1",
+      "Seccomp:\t2",
+      "Seccomp_filters:\t1"
+    ],
+    "executables": {
+      "powershell.exe": "/mnt/c/WINDOWS/System32/WindowsPowerShell/v1.0/powershell.exe",
+      "cmd.exe": "/mnt/c/WINDOWS/system32/cmd.exe",
+      "wsl.exe": "/mnt/c/WINDOWS/system32/wsl.exe"
+    },
+    "interop_env": {
+      "present": true,
+      "socket_path_exists": false
+    }
+  },
+  "sandbox_probe": {
+    "socket_creation": {
+      "AF_UNIX": "ALLOWED_NO_CONNECTION",
+      "AF_INET": {
+        "errno": 1,
+        "name": "EPERM"
+      },
+      "AF_VSOCK": {
+        "errno": 1,
+        "name": "EPERM"
+      }
+    },
+    "minimal_windows_launch": {
+      "reason": "wsl_interop_unavailable",
+      "marker_received": false
+    }
+  },
+  "approved_outside_probe": {
+    "scope": "READ_ONLY_INTEROP_DIAGNOSIS",
+    "production_use_allowed": false,
+    "proc_security": [
+      "NoNewPrivs:\t0",
+      "Seccomp:\t0",
+      "Seccomp_filters:\t0"
+    ],
+    "socket_creation": {
+      "AF_UNIX": "ALLOWED_NO_CONNECTION",
+      "AF_INET": "ALLOWED_NO_CONNECTION",
+      "AF_VSOCK": "ALLOWED_NO_CONNECTION"
+    },
+    "binfmt_files": {
+      "/proc/sys/fs/binfmt_misc/WSLInterop": "enabled\ninterpreter /init\nflags: P\noffset 0\nmagic 4d5a\n",
+      "/proc/sys/fs/binfmt_misc/status": "enabled\n"
+    },
+    "interop_env": {
+      "present": true,
+      "socket_path_exists": false
+    },
+    "powershell_syntax_probe": {
+      "error": null,
+      "metadata": {
+        "syntax_valid": true,
+        "parse_error_ids": []
+      }
+    },
+    "existing_helper_result": {
+      "status": "rejected",
+      "reason": "elevated_token_rejected",
+      "metadata": null,
+      "source_authentication": "UNVERIFIED",
+      "production_use_allowed": false,
+      "rollback_protection_verified": false,
+      "independent_anchor_verified": false,
+      "nv_counter_support": "UNKNOWN",
+      "consumer_invoked": false
+    }
+  },
+  "windows_validation": {
+    "powershell_syntax": "PASS",
+    "helper_entry_and_rejection_json": "PASS",
+    "nonadmin_execution": "UNKNOWN",
+    "csharp_compile_pe_parser": "UNKNOWN",
+    "runtime_tpm_ready": "UNKNOWN",
+    "real_hang_timeout": "UNKNOWN; configured10s and local Mock verified"
+  },
+  "windows_process_attempts": {
+    "inside_minimal_launch": 1,
+    "outside_parser_launch": 1,
+    "outside_existing_helper_launch": 1,
+    "outside_windows_entries_reached": 2
+  },
+  "official_sources": [
+    {
+      "id": "MS1",
+      "url": "https://github.com/microsoft/WSL/blob/master/doc/docs/technical-documentation/interop.md",
+      "section": "binfmt interpreters; Connecting to interop servers",
+      "finding": "WSLはbinfmtから/initへ渡し、interop serverとhvsocket経路でWindows processを起動する。WSL_INTEROPのほか親process経路のfallbackがある。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "id": "MS2",
+      "url": "https://learn.microsoft.com/en-us/windows/wsl/wsl-config",
+      "section": "Interop settings",
+      "finding": "wsl.confのinterop設定とdefaultを参照。今回ファイルにinterop無効化指定はなく、外側で有効状態も実証。設定は変更しない。",
+      "checked_date": "2026-11-08"
+    }
+  ],
+  "regression": {
+    "assessment": "PARTIAL",
+    "new_passed": 3,
+    "new_failed": 0,
+    "existing_passed": 442,
+    "existing_failed": 0,
+    "total_passed": 445,
+    "total_failed": 0,
+    "isolation": {
+      "mechanism": "Linux seccomp",
+      "denied_syscalls": [
+        "socket",
+        "connect",
+        "bind",
+        "listen",
+        "accept",
+        "accept4",
+        "io_uring_setup",
+        "io_uring_enter",
+        "io_uring_register"
+      ],
+      "socket_probes": "IPv4/IPv6/Unix EPERM",
+      "socketpair_policy": "anonymous AF_UNIX local IPC only",
+      "verified": true
+    },
+    "new_tests": [
+      "test_error_word_in_stdout_is_not_stderr_diagnostic",
+      "test_generic_process_failure_not_misclassified_as_wsl",
+      "test_vsock_error_is_transport_failure_without_metadata"
+    ],
+    "windows_processes_in_test_suite": 0,
+    "production_use_allowed": false,
+    "existing_result": {
+      "assessment": "PARTIAL",
+      "scope": "READ_ONLY_CAPABILITY_METADATA; runtime TPM/NV UNKNOWN",
+      "new_passed": 35,
+      "new_failed": 0,
+      "existing_passed": 407,
+      "existing_failed": 0,
+      "total_passed": 442,
+      "total_failed": 0,
+      "isolation": {
+        "mechanism": "Linux seccomp",
+        "denied_syscalls": [
+          "socket",
+          "connect",
+          "bind",
+          "listen",
+          "accept",
+          "accept4",
+          "io_uring_setup",
+          "io_uring_enter",
+          "io_uring_register"
+        ],
+        "socket_probes": "IPv4/IPv6/Unix EPERM",
+        "socketpair_policy": "anonymous AF_UNIX local IPC only",
+        "verified": true
+      },
+      "new_tests": [
+        "test_arbitrary_command_not_exposed_by_cli",
+        "test_available_mock_never_proves_anchor",
+        "test_duplicate_keys",
+        "test_elevated_token_rejected",
+        "test_excessively_nested_json",
+        "test_future_timestamp",
+        "test_helper_stop",
+        "test_helper_timeout",
+        "test_invalid_freshness_limit",
+        "test_invalid_json",
+        "test_invalid_policy_does_not_launch",
+        "test_invalid_timestamp",
+        "test_invalid_utf8",
+        "test_missing_field",
+        "test_missing_timestamp",
+        "test_nan",
+        "test_no_retry_after_failure",
+        "test_old_metadata",
+        "test_oversized",
+        "test_permission_denied",
+        "test_process_permission_denied",
+        "test_process_size_limit",
+        "test_process_success_bounded",
+        "test_reset_suspected",
+        "test_simultaneous_registry_checkpoint_rollback_not_certified",
+        "test_stderr_not_exposed",
+        "test_unavailable_tpm",
+        "test_unhashable_reason",
+        "test_unknown_field",
+        "test_unknown_metadata",
+        "test_unknown_readiness_is_not_fresh_state_proof",
+        "test_unsupported_api",
+        "test_windows_script_is_service_free_metadata_only",
+        "test_wrong_export_type",
+        "test_wrong_type"
+      ],
+      "production_use_allowed": false,
+      "rollback_protection_verified": false,
+      "existing_result": {
+        "assessment": "PARTIAL",
+        "scope": "OFFLINE_TEST_PARENT_MEMORY_ONLY",
+        "new_passed": 27,
+        "new_failed": 0,
+        "existing_passed": 380,
+        "existing_failed": 0,
+        "total_passed": 407,
+        "total_failed": 0,
+        "new_case_names": [
+          "acknowledging_forged_extension_is_not_authentication",
+          "advance_cannot_accept_old_backup",
+          "anchor_and_storage_rollback_together_remain_undetectable",
+          "audit_deleted_rejected_locally",
+          "audit_history_rollback_detected",
+          "audit_time_rewrite_with_rehash_detected",
+          "child_crash_retains_parent_anchor_and_requires_recovery_ack",
+          "concurrent_writer_blocked_while_guard_runs",
+          "forged_revision_with_rehashed_witness_detected",
+          "guard_receives_same_loaded_snapshot_and_blocks_consumer",
+          "identical_file_replacement_is_semantically_indistinguishable",
+          "incomplete_update_blocks_guard_and_recovery_requires_ack",
+          "invalid_revision_without_rehash_rejected_locally",
+          "legacy_unguarded_path_can_bypass_retained_anchor",
+          "matching_anchor_still_enforces_revocation",
+          "missing_anchor_denies_and_audits",
+          "normal_guarded_pipeline",
+          "normal_update_requires_explicit_acknowledgement",
+          "reenrollment_after_anchor_loss_is_not_safe_recovery",
+          "registry_file_swapped_after_open",
+          "registry_only_rollback",
+          "rejected_anchor_audit_failure_never_consumer",
+          "revocation_removed_at_same_height_detected",
+          "revoked_source_resurrection_detected",
+          "same_revision_different_history_extension_denied",
+          "simultaneous_rollback_detected_with_retained_anchor",
+          "witness_only_rollback"
+        ],
+        "ignored_child_driver": 1,
+        "new_controlled_child_kills": 1,
+        "isolation": {
+          "mechanism": "Linux seccomp",
+          "denied_syscalls": [
+            "socket",
+            "connect",
+            "bind",
+            "listen",
+            "accept",
+            "accept4",
+            "io_uring_setup",
+            "io_uring_enter",
+            "io_uring_register"
+          ],
+          "socket_probes": "IPv4/IPv6/Unix EPERM",
+          "socketpair_policy": "anonymous AF_UNIX local IPC only",
+          "verified": true
+        },
+        "production_use_allowed": false,
+        "independent_production_anchor_verified": false,
+        "source_authentication": "UNVERIFIED",
+        "existing_result": {
+          "assessment": "PARTIAL; local offline implementation PASS, coordinated data+witness rollback unprotected",
+          "scope": "OFFLINE_MOCK_ONLY",
+          "new_passed": 46,
+          "new_failed": 0,
+          "existing_passed": 334,
+          "existing_failed": 0,
+          "total_passed": 380,
+          "total_failed": 0,
+          "ignored_child_driver": 1,
+          "new_actual_sigkill_checkpoints": 21,
+          "new_cross_process_restart_children": 4,
+          "isolation": {
+            "mechanism": "Linux seccomp",
+            "denied_syscalls": [
+              "socket",
+              "connect",
+              "bind",
+              "listen",
+              "accept",
+              "accept4",
+              "io_uring_setup",
+              "io_uring_enter",
+              "io_uring_register"
+            ],
+            "socket_probes": "IPv4/IPv6/Unix EPERM",
+            "socketpair_policy": "anonymous AF_UNIX local IPC only",
+            "verified": true
+          },
+          "new_case_names": [
+            "acknowledged_revoke_survives_interruption",
+            "active_lock_refuses_parallel_open",
+            "actual_sigkill_at_all_write_boundaries",
+            "audit_capacity_fail_closed",
+            "audit_save_failure_preserves_old",
+            "audit_tampering_detected",
+            "clock_rollback_denied",
+            "coordinated_rollback_is_outside_local_guarantee",
+            "corruption_after_open_never_consumer",
+            "directory_permissions_rejected",
+            "duplicate_registration",
+            "empty_registry_denies",
+            "expired_registration_denied",
+            "file_permissions_rejected",
+            "hardlink_rejected",
+            "interrupted_revoke_never_implicitly_retries",
+            "invalid_recovery_time_preserves_evidence",
+            "invalid_registration",
+            "invalid_time_preserves_state",
+            "malformed_transaction_cannot_recover",
+            "management_audit_is_canonical_state",
+            "management_conflict",
+            "missing_state_not_bootstrapped",
+            "old_evidence_after_update",
+            "old_registry_rollback_detected",
+            "old_witness_rollback_detected",
+            "parallel_updates_one_wins",
+            "path_traversal_rejected",
+            "persisted_registration_metadata_is_bound",
+            "real_process_exit_restart_preserves_revocation",
+            "recovery_not_needed_no_changes",
+            "register_reload_and_analyze",
+            "registry_corruption_blocks_reload",
+            "rejected_registry_update_preserves_consumer_data",
+            "revision_rollback_denied",
+            "revoke_reload_and_deny",
+            "revoked_cannot_reregister",
+            "revoked_cannot_update",
+            "separate_witness_required",
+            "stale_denied",
+            "symlink_data_rejected",
+            "symlink_directory_rejected",
+            "symlink_pending_cannot_recover",
+            "tampered_data_denied",
+            "update_reload",
+            "witness_corruption"
+          ],
+          "production_use_allowed": false,
+          "source_authentication": "UNVERIFIED",
+          "devnet_requests": 0,
+          "existing_result": {
+            "assessment": "PASS_OFFLINE_MOCK_ONLY",
+            "isolation": {
+              "mechanism": "Linux seccomp",
+              "denied_syscalls": [
+                "socket",
+                "connect",
+                "bind",
+                "listen",
+                "accept",
+                "accept4",
+                "io_uring_setup",
+                "io_uring_enter",
+                "io_uring_register"
+              ],
+              "socket_probes": "IPv4/IPv6/Unix EPERM",
+              "socketpair_policy": "anonymous AF_UNIX local IPC only",
+              "verified": true
+            },
+            "new_passed": 32,
+            "new_failed": 0,
+            "existing_passed": 302,
+            "existing_failed": 0,
+            "total_passed": 334,
+            "total_failed": 0,
+            "production_use_allowed": false,
+            "real_authentication_verified": false,
+            "devnet_requests": 0,
+            "new_case_names": [
+              "address_mismatch",
+              "audit_failure_never_success",
+              "authentication_failure",
+              "authentication_unknown",
+              "duplicate_input_not_forwarded",
+              "duplicate_registration",
+              "duplicate_registration_fields",
+              "empty_registry_denies_and_audits",
+              "expected_address_mismatch",
+              "expired",
+              "forged_policy",
+              "freshness_boundary",
+              "freshness_recomputed_on_reuse",
+              "future",
+              "invalid_clock",
+              "invalid_registration",
+              "malformed",
+              "method_mismatch",
+              "network_mismatch",
+              "old_revision",
+              "oversized_registration",
+              "pre_epoch_time_rejected",
+              "revoke_requires_monotonic_revision",
+              "revoked_even_with_new_revision",
+              "self_claim_and_hash_do_not_authenticate",
+              "stale",
+              "successful_pipeline_and_separate_guarantees",
+              "tampered",
+              "unknown_freshness",
+              "unknown_revocation",
+              "unknown_source",
+              "validity_boundary"
+            ],
+            "existing_result": {
+              "assessment": "PASS for offline Mock implementation",
+              "scope": "OFFLINE_MOCK_ONLY; official real-source authentication UNKNOWN",
+              "isolation": {
+                "mechanism": "Linux seccomp",
+                "denied_syscalls": [
+                  "socket",
+                  "connect",
+                  "bind",
+                  "listen",
+                  "accept",
+                  "accept4",
+                  "io_uring_setup",
+                  "io_uring_enter",
+                  "io_uring_register"
+                ],
+                "socket_probes": "IPv4/IPv6/Unix EPERM",
+                "socketpair_policy": "anonymous AF_UNIX local IPC only",
+                "verified": true
+              },
+              "new_unit_passed": 22,
+              "new_unit_failed": 0,
+              "ignored_child_driver": 1,
+              "new_cli_passed": 16,
+              "new_cli_failed": 0,
+              "cases": [
+                {
+                  "case": "normal_mock_source",
+                  "result": "PASS",
+                  "status": "complete",
+                  "reason": "analysis_and_audit_complete",
+                  "mock_authentication": "SIMULATED_SUCCESS",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "duplicate_input",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "reason": "input_already_attempted",
+                  "mock_authentication": "SIMULATED_SUCCESS",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "newer_synthetic_observation",
+                  "result": "PASS",
+                  "status": "complete",
+                  "reason": "analysis_and_audit_complete",
+                  "mock_authentication": "SIMULATED_SUCCESS",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "unregistered_source",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "reason": "mock_source_unregistered",
+                  "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "authentication_failed",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "reason": "mock_authentication_failed",
+                  "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "authentication_unknown",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "reason": "mock_authentication_unknown",
+                  "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "tampered",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "reason": "mock_payload_binding_mismatch",
+                  "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "malformed",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "reason": "invalid_json",
+                  "mock_authentication": "SIMULATED_SUCCESS",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "unknown_freshness",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "reason": "not_completed_observation",
+                  "mock_authentication": "SIMULATED_SUCCESS",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "self_claim_not_authentication",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "reason": "mock_authentication_failed",
+                  "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "stale",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "reason": "age_limit_exceeded",
+                  "mock_authentication": "SIMULATED_SUCCESS",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "future_time",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "reason": "future_timestamp",
+                  "mock_authentication": "SIMULATED_SUCCESS",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "expired_policy",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "reason": "mock_policy_expired",
+                  "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "unknown_scenario",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "reason": "invalid_arguments",
+                  "mock_authentication": null,
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "invalid_clock",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "reason": "mock_invalid_evaluation_time",
+                  "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+                  "real_authentication_verified": false,
+                  "production_use_allowed": false
+                },
+                {
+                  "case": "missing_arguments",
+                  "result": "PASS",
+                  "status": "rejected",
+                  "production_use_allowed": false
+                }
+              ],
+              "existing_passed": 264,
+              "existing_failed": 0,
+              "new_controlled_child_kills": 1,
+              "existing_controlled_child_kills": 10,
+              "new_rpc_http": 0,
+              "production_service_operations": 0,
+              "real_authentication_verified": false,
+              "production_use_allowed": false,
+              "trust_scope": "Compiled test source registry and typed simulated peer outcome separate from JSON; no real proof verification, key material, network transport or production registry."
+            }
+          }
+        },
+        "limitations": [
+          "anchor loss/rollback/re-enrollment",
+          "legacy Registry API bypass",
+          "explicit advance is not authenticated administration",
+          "identical-content replacement is indistinguishable"
+        ]
+      },
+      "powershell_execution_or_csharp_compilation_verified": false
+    }
+  },
+  "test_summary": {
+    "new_passed": 3,
+    "new_failed": 0,
+    "existing_passed": 442,
+    "existing_failed": 0,
+    "total_passed": 445,
+    "total_failed": 0
+  },
+  "files_added": [
+    "scripts/test_tpm_interop_diagnosis.py",
+    "docs/cdk-readonly-wsl-interop-diagnosis-2026-11-08.md",
+    "docs/cdk-readonly-wsl-interop-diagnosis-results-2026-11-08.json"
+  ],
+  "existing_files_changed": [],
+  "preservation": {
+    "baseline_files": 369,
+    "hash_mismatches": 0,
+    "preexisting_git_changes_preserved": true
+  },
+  "reviewed_source_hashes": {
+    "scripts/tpm_readonly_helper.py": "2b224413f105da0ade2f6ff001af5ccad83c8bad11cc1e83843c97ea6a458f08",
+    "scripts/windows/tpm_readonly_metadata.ps1": "00ce817893e41b290e61faa1b5b04f94df97a1f5014c00bd36560d8847a3692c"
+  },
+  "new_test_sha256": "c04218dce966c1f68be97f527583f485e0c7c43a1fa83921ce72a73df3605161",
+  "safety": {
+    "sandbox_outside_execution": "approved read-only probe",
+    "windows_privilege_acquisition": 0,
+    "existing_elevated_token_observed": true,
+    "guard_bypass": false,
+    "settings_mount_or_restart_operations": 0,
+    "tpm_key_nv_credential_operations": 0,
+    "network_connections_in_socket_probes": 0,
+    "devnet_requests": 0,
+    "agp_telegram_latch_production_agent_operations": 0,
+    "commits_pushes_notion_writes": 0,
+    "public_document_browsing": true,
+    "offline_test_network_denied": true
+  },
+  "next_minimum_task": {
+    "scope": "Run same Helper unchanged in an existing non-elevated Windows session; no sandbox/WSL/token changes",
+    "estimate": "0.5-1 person-day; read-only runtime TPM API/service contract+fixtures1-2 person-days; production total UNKNOWN"
+  }
+}

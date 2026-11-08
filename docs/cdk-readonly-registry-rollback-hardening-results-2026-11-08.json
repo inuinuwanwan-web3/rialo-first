@@ -1,0 +1,584 @@
+{
+  "assessment": "PARTIAL",
+  "scope": "OFFLINE_TEST_PARENT_MEMORY_ONLY",
+  "new_passed": 27,
+  "new_failed": 0,
+  "existing_passed": 380,
+  "existing_failed": 0,
+  "total_passed": 407,
+  "total_failed": 0,
+  "new_case_names": [
+    "acknowledging_forged_extension_is_not_authentication",
+    "advance_cannot_accept_old_backup",
+    "anchor_and_storage_rollback_together_remain_undetectable",
+    "audit_deleted_rejected_locally",
+    "audit_history_rollback_detected",
+    "audit_time_rewrite_with_rehash_detected",
+    "child_crash_retains_parent_anchor_and_requires_recovery_ack",
+    "concurrent_writer_blocked_while_guard_runs",
+    "forged_revision_with_rehashed_witness_detected",
+    "guard_receives_same_loaded_snapshot_and_blocks_consumer",
+    "identical_file_replacement_is_semantically_indistinguishable",
+    "incomplete_update_blocks_guard_and_recovery_requires_ack",
+    "invalid_revision_without_rehash_rejected_locally",
+    "legacy_unguarded_path_can_bypass_retained_anchor",
+    "matching_anchor_still_enforces_revocation",
+    "missing_anchor_denies_and_audits",
+    "normal_guarded_pipeline",
+    "normal_update_requires_explicit_acknowledgement",
+    "reenrollment_after_anchor_loss_is_not_safe_recovery",
+    "registry_file_swapped_after_open",
+    "registry_only_rollback",
+    "rejected_anchor_audit_failure_never_consumer",
+    "revocation_removed_at_same_height_detected",
+    "revoked_source_resurrection_detected",
+    "same_revision_different_history_extension_denied",
+    "simultaneous_rollback_detected_with_retained_anchor",
+    "witness_only_rollback"
+  ],
+  "ignored_child_driver": 1,
+  "new_controlled_child_kills": 1,
+  "isolation": {
+    "mechanism": "Linux seccomp",
+    "denied_syscalls": [
+      "socket",
+      "connect",
+      "bind",
+      "listen",
+      "accept",
+      "accept4",
+      "io_uring_setup",
+      "io_uring_enter",
+      "io_uring_register"
+    ],
+    "socket_probes": "IPv4/IPv6/Unix EPERM",
+    "socketpair_policy": "anonymous AF_UNIX local IPC only",
+    "verified": true
+  },
+  "production_use_allowed": false,
+  "independent_production_anchor_verified": false,
+  "source_authentication": "UNVERIFIED",
+  "existing_result": {
+    "assessment": "PARTIAL; local offline implementation PASS, coordinated data+witness rollback unprotected",
+    "scope": "OFFLINE_MOCK_ONLY",
+    "new_passed": 46,
+    "new_failed": 0,
+    "existing_passed": 334,
+    "existing_failed": 0,
+    "total_passed": 380,
+    "total_failed": 0,
+    "ignored_child_driver": 1,
+    "new_actual_sigkill_checkpoints": 21,
+    "new_cross_process_restart_children": 4,
+    "isolation": {
+      "mechanism": "Linux seccomp",
+      "denied_syscalls": [
+        "socket",
+        "connect",
+        "bind",
+        "listen",
+        "accept",
+        "accept4",
+        "io_uring_setup",
+        "io_uring_enter",
+        "io_uring_register"
+      ],
+      "socket_probes": "IPv4/IPv6/Unix EPERM",
+      "socketpair_policy": "anonymous AF_UNIX local IPC only",
+      "verified": true
+    },
+    "new_case_names": [
+      "acknowledged_revoke_survives_interruption",
+      "active_lock_refuses_parallel_open",
+      "actual_sigkill_at_all_write_boundaries",
+      "audit_capacity_fail_closed",
+      "audit_save_failure_preserves_old",
+      "audit_tampering_detected",
+      "clock_rollback_denied",
+      "coordinated_rollback_is_outside_local_guarantee",
+      "corruption_after_open_never_consumer",
+      "directory_permissions_rejected",
+      "duplicate_registration",
+      "empty_registry_denies",
+      "expired_registration_denied",
+      "file_permissions_rejected",
+      "hardlink_rejected",
+      "interrupted_revoke_never_implicitly_retries",
+      "invalid_recovery_time_preserves_evidence",
+      "invalid_registration",
+      "invalid_time_preserves_state",
+      "malformed_transaction_cannot_recover",
+      "management_audit_is_canonical_state",
+      "management_conflict",
+      "missing_state_not_bootstrapped",
+      "old_evidence_after_update",
+      "old_registry_rollback_detected",
+      "old_witness_rollback_detected",
+      "parallel_updates_one_wins",
+      "path_traversal_rejected",
+      "persisted_registration_metadata_is_bound",
+      "real_process_exit_restart_preserves_revocation",
+      "recovery_not_needed_no_changes",
+      "register_reload_and_analyze",
+      "registry_corruption_blocks_reload",
+      "rejected_registry_update_preserves_consumer_data",
+      "revision_rollback_denied",
+      "revoke_reload_and_deny",
+      "revoked_cannot_reregister",
+      "revoked_cannot_update",
+      "separate_witness_required",
+      "stale_denied",
+      "symlink_data_rejected",
+      "symlink_directory_rejected",
+      "symlink_pending_cannot_recover",
+      "tampered_data_denied",
+      "update_reload",
+      "witness_corruption"
+    ],
+    "production_use_allowed": false,
+    "source_authentication": "UNVERIFIED",
+    "devnet_requests": 0,
+    "existing_result": {
+      "assessment": "PASS_OFFLINE_MOCK_ONLY",
+      "isolation": {
+        "mechanism": "Linux seccomp",
+        "denied_syscalls": [
+          "socket",
+          "connect",
+          "bind",
+          "listen",
+          "accept",
+          "accept4",
+          "io_uring_setup",
+          "io_uring_enter",
+          "io_uring_register"
+        ],
+        "socket_probes": "IPv4/IPv6/Unix EPERM",
+        "socketpair_policy": "anonymous AF_UNIX local IPC only",
+        "verified": true
+      },
+      "new_passed": 32,
+      "new_failed": 0,
+      "existing_passed": 302,
+      "existing_failed": 0,
+      "total_passed": 334,
+      "total_failed": 0,
+      "production_use_allowed": false,
+      "real_authentication_verified": false,
+      "devnet_requests": 0,
+      "new_case_names": [
+        "address_mismatch",
+        "audit_failure_never_success",
+        "authentication_failure",
+        "authentication_unknown",
+        "duplicate_input_not_forwarded",
+        "duplicate_registration",
+        "duplicate_registration_fields",
+        "empty_registry_denies_and_audits",
+        "expected_address_mismatch",
+        "expired",
+        "forged_policy",
+        "freshness_boundary",
+        "freshness_recomputed_on_reuse",
+        "future",
+        "invalid_clock",
+        "invalid_registration",
+        "malformed",
+        "method_mismatch",
+        "network_mismatch",
+        "old_revision",
+        "oversized_registration",
+        "pre_epoch_time_rejected",
+        "revoke_requires_monotonic_revision",
+        "revoked_even_with_new_revision",
+        "self_claim_and_hash_do_not_authenticate",
+        "stale",
+        "successful_pipeline_and_separate_guarantees",
+        "tampered",
+        "unknown_freshness",
+        "unknown_revocation",
+        "unknown_source",
+        "validity_boundary"
+      ],
+      "existing_result": {
+        "assessment": "PASS for offline Mock implementation",
+        "scope": "OFFLINE_MOCK_ONLY; official real-source authentication UNKNOWN",
+        "isolation": {
+          "mechanism": "Linux seccomp",
+          "denied_syscalls": [
+            "socket",
+            "connect",
+            "bind",
+            "listen",
+            "accept",
+            "accept4",
+            "io_uring_setup",
+            "io_uring_enter",
+            "io_uring_register"
+          ],
+          "socket_probes": "IPv4/IPv6/Unix EPERM",
+          "socketpair_policy": "anonymous AF_UNIX local IPC only",
+          "verified": true
+        },
+        "new_unit_passed": 22,
+        "new_unit_failed": 0,
+        "ignored_child_driver": 1,
+        "new_cli_passed": 16,
+        "new_cli_failed": 0,
+        "cases": [
+          {
+            "case": "normal_mock_source",
+            "result": "PASS",
+            "status": "complete",
+            "reason": "analysis_and_audit_complete",
+            "mock_authentication": "SIMULATED_SUCCESS",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "duplicate_input",
+            "result": "PASS",
+            "status": "rejected",
+            "reason": "input_already_attempted",
+            "mock_authentication": "SIMULATED_SUCCESS",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "newer_synthetic_observation",
+            "result": "PASS",
+            "status": "complete",
+            "reason": "analysis_and_audit_complete",
+            "mock_authentication": "SIMULATED_SUCCESS",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "unregistered_source",
+            "result": "PASS",
+            "status": "rejected",
+            "reason": "mock_source_unregistered",
+            "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "authentication_failed",
+            "result": "PASS",
+            "status": "rejected",
+            "reason": "mock_authentication_failed",
+            "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "authentication_unknown",
+            "result": "PASS",
+            "status": "rejected",
+            "reason": "mock_authentication_unknown",
+            "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "tampered",
+            "result": "PASS",
+            "status": "rejected",
+            "reason": "mock_payload_binding_mismatch",
+            "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "malformed",
+            "result": "PASS",
+            "status": "rejected",
+            "reason": "invalid_json",
+            "mock_authentication": "SIMULATED_SUCCESS",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "unknown_freshness",
+            "result": "PASS",
+            "status": "rejected",
+            "reason": "not_completed_observation",
+            "mock_authentication": "SIMULATED_SUCCESS",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "self_claim_not_authentication",
+            "result": "PASS",
+            "status": "rejected",
+            "reason": "mock_authentication_failed",
+            "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "stale",
+            "result": "PASS",
+            "status": "rejected",
+            "reason": "age_limit_exceeded",
+            "mock_authentication": "SIMULATED_SUCCESS",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "future_time",
+            "result": "PASS",
+            "status": "rejected",
+            "reason": "future_timestamp",
+            "mock_authentication": "SIMULATED_SUCCESS",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "expired_policy",
+            "result": "PASS",
+            "status": "rejected",
+            "reason": "mock_policy_expired",
+            "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "unknown_scenario",
+            "result": "PASS",
+            "status": "rejected",
+            "reason": "invalid_arguments",
+            "mock_authentication": null,
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "invalid_clock",
+            "result": "PASS",
+            "status": "rejected",
+            "reason": "mock_invalid_evaluation_time",
+            "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+            "real_authentication_verified": false,
+            "production_use_allowed": false
+          },
+          {
+            "case": "missing_arguments",
+            "result": "PASS",
+            "status": "rejected",
+            "production_use_allowed": false
+          }
+        ],
+        "existing_passed": 264,
+        "existing_failed": 0,
+        "new_controlled_child_kills": 1,
+        "existing_controlled_child_kills": 10,
+        "new_rpc_http": 0,
+        "production_service_operations": 0,
+        "real_authentication_verified": false,
+        "production_use_allowed": false,
+        "trust_scope": "Compiled test source registry and typed simulated peer outcome separate from JSON; no real proof verification, key material, network transport or production registry."
+      }
+    }
+  },
+  "limitations": [
+    "anchor loss/rollback/re-enrollment",
+    "legacy Registry API bypass",
+    "explicit advance is not authenticated administration",
+    "identical-content replacement is indistinguishable"
+  ],
+  "date": "2026-11-08",
+  "production_connectable": false,
+  "independent_production_anchor_available": false,
+  "attack_model": [
+    {
+      "id": "A",
+      "attack": "Registryのみ巻き戻し",
+      "existing_detection": "検出可能：現在witnessとのhash/generation不一致",
+      "guarded_detection": "既存照合で拒否。Mock Guard追加は不要。",
+      "test_evidence": "tests/mock_rollback_guard.rs:141"
+    },
+    {
+      "id": "B",
+      "attack": "チェックポイントのみ巻き戻し",
+      "existing_detection": "検出可能：現在Registryとの不一致",
+      "guarded_detection": "既存照合で拒否。",
+      "test_evidence": "tests/mock_rollback_guard.rs:149"
+    },
+    {
+      "id": "C",
+      "attack": "両方の同時巻き戻し",
+      "existing_detection": "検出不能：整合した旧ペアなら受理",
+      "guarded_detection": "最新Mock Anchorが親メモリに残る場合のみ検出。Anchorも戻る/失われる場合は検出不能。",
+      "test_evidence": "tests/mock_rollback_guard.rs:157"
+    },
+    {
+      "id": "D",
+      "attack": "失効済み取得元の復活",
+      "existing_detection": "通常APIの再登録/更新は拒否。旧ペア復元や整合したhistory書換えは検出不能",
+      "guarded_detection": "失効を含む既知historyの削除・改変を保持Anchorで検出。非Guard経路の迂回は未防止。",
+      "test_evidence": "tests/mock_rollback_guard.rs:166"
+    },
+    {
+      "id": "E",
+      "attack": "revision偽装",
+      "existing_detection": "不正な遷移/減少は検出。妥当な大きいrevisionとhead再hashは検出不能",
+      "guarded_detection": "同じ高さの既知history改変を検出。新しい未承認historyも拒否。explicit advanceは管理者認証ではない。",
+      "test_evidence": "tests/mock_rollback_guard.rs:184"
+    },
+    {
+      "id": "F",
+      "attack": "Registryファイル差し替え",
+      "existing_detection": "symlink/hardlink/不正権限/不整合は検出。整合した偽ペアや同一内容差替えは限界",
+      "guarded_detection": "既知historyの差替えは検出。同一の内容と意味を保つ差替え自体は検出不能。",
+      "test_evidence": "tests/mock_rollback_guard.rs:208"
+    },
+    {
+      "id": "G",
+      "attack": "古いバックアップ復元",
+      "existing_detection": "片側のみなら検出。旧ペア全体なら検出不能",
+      "guarded_detection": "保持Anchorより古いgenerationを拒否。Anchor込みの旧バックアップは検出不能。",
+      "test_evidence": "tests/mock_rollback_guard.rs:175"
+    },
+    {
+      "id": "H",
+      "attack": "並列更新中の不一致",
+      "existing_detection": "通常writerは排他lock/CAS。途中状態はpendingで拒否",
+      "guarded_detection": "同一loaded SnapshotへGuardを適用してVerifierを復元。lockを無視する同UID/ホスト攻撃まで保証しない。",
+      "test_evidence": "tests/mock_rollback_guard.rs:449"
+    },
+    {
+      "id": "I",
+      "attack": "監査削除・巻き戻し",
+      "existing_detection": "管理監査=Snapshotなので片側不整合は検出。管理監査とhead同時rollbackは検出不能",
+      "guarded_detection": "管理historyの削除/巻き戻し/時刻書換えを保持Anchorで検出。拒否/consumer監査の外部固定は未実装。",
+      "test_evidence": "tests/mock_rollback_guard.rs:238"
+    }
+  ],
+  "comparison": [
+    {
+      "method": "1. 保護領域の単調カウンタ＋状態digest",
+      "detection": "独立領域に保持した最新counterとdigestで古い状態・同高forkを拒否。counter単独は同高の改ざんを識別できない。",
+      "simultaneous_rollback": "保護領域が同じrollback対象でなく、読取/更新authorityも信頼できる場合のみ有効",
+      "difficulty": "中〜高",
+      "free": "Mockは外部課金なし。実ACL分離/host brokerの利用可否・追加費用は未確認",
+      "wsl2": "同じWSL内の別directoryだけでは不十分。ホスト側broker/別owner等は未構成・UNKNOWN",
+      "operations": "権限・原子的更新・障害復旧・counter再初期化禁止の管理が必要",
+      "risk": "保護領域のreset/backup rollback、同UID/host権限、counterとdigestの不整合"
+    },
+    {
+      "method": "2. 外部の信頼済みチェックポイント",
+      "detection": "認証した外部authorityが保持する最新generation/digestへ照合",
+      "simultaneous_rollback": "外部authorityが独立して最新状態を保持する場合に有効",
+      "difficulty": "中〜高",
+      "free": "サービス未選定、無料可否UNKNOWN",
+      "wsl2": "client実装は候補だが接続・認証・可用性は未検証",
+      "operations": "authority owner/利用権・認証/失効・障害時fail-closed・監査",
+      "risk": "外部応答のreplay、authority compromise、停止、照会先偽装"
+    },
+    {
+      "method": "3. 署名付き状態証明",
+      "detection": "信頼鍵で署名者と対象bytesを結合できるが、正しい古い署名も検証に通る",
+      "simultaneous_rollback": "署名だけでは防げない。信頼できる最新sequence/時刻/失効情報が別途必要",
+      "difficulty": "高（形式/鍵/鮮度/authority仕様待ち）",
+      "free": "ライブラリがあっても鍵保護/発行運用を無料と断定できない",
+      "wsl2": "実方式はUNKNOWN。今回は署名/秘密鍵を一切使用しない",
+      "operations": "鍵登録/rotation/失効・canonical encoding・replay防止",
+      "risk": "有効な旧証明のreplay、鍵侵害、失効情報のrollback"
+    },
+    {
+      "method": "4. TPM等ハードウェア保護",
+      "detection": "TPM NV counterは候補。状態digest/authorityと結合する設計が必要",
+      "simultaneous_rollback": "物理NVがディスクbackupと独立して保持される前提で有効。vTPMやreset耐性は別途確認",
+      "difficulty": "高",
+      "free": "tpm2-toolsは公開されているが、既存ハード有無/追加費用はUNKNOWN",
+      "wsl2": "この実行環境では/dev/tpm0,/dev/tpmrm0なし、/sys/class/tpm空、tpm2_getcapなし。Windows hostのTPM不存在は意味しない",
+      "operations": "NV provisioning/権限/reset/消耗・障害復旧/host broker",
+      "risk": "clear/reset、NV再作成、VMとvTPM同時snapshot、host侵害"
+    },
+    {
+      "method": "5. 監査ログの外部固定",
+      "detection": "外部に固定した最新headと完全性/整合性証拠で削除・履歴分岐を検知する構成",
+      "simultaneous_rollback": "外部headが保持され、最新headを信頼して取得できる場合に有効",
+      "difficulty": "中〜高",
+      "free": "保存先/料金/保持保証は未選定、UNKNOWN",
+      "wsl2": "接続・認証・append-only/削除権限を含め未検証",
+      "operations": "retention/rotation/公開or機密範囲・最新head配布・障害時拒否",
+      "risk": "ログ運営者/削除権限侵害、古いhead配布、誤った独立性"
+    }
+  ],
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/wsl/basic-commands",
+      "section": "Export a distribution / Import a distribution",
+      "finding": "WSL distribution snapshotのexport/import機能を公式資料で確認。今回実行していない。独立していない同一image内データは一緒に復元されうるという脅威整理の根拠。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "url": "https://tpm2-tools.readthedocs.io/en/latest/man/tpm2_nvincrement.1/",
+      "section": "DESCRIPTION / OPTIONS",
+      "finding": "NV index counterのincrementと認可hierarchyの説明。現在のWSLで利用可能とは示していない。",
+      "checked_date": "2026-11-08"
+    },
+    {
+      "url": "https://trustedcomputinggroup.org/wp-content/uploads/Trusted-Platform-Module-2.0-Library-Part-1_Architecture-V185-RC4_12Dec2025.pdf",
+      "section": "NV Counter (search-indexed specification excerpt)",
+      "finding": "NV counter読取値の単調性に関するTCG仕様記述。検索索引の該当説明のみ確認。実TPMへの通信/操作なし。",
+      "checked_date": "2026-11-08"
+    }
+  ],
+  "environment": {
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "visible_tpm_class_entries": [],
+    "dev_tpm0": false,
+    "dev_tpmrm0": false,
+    "tpm2_getcap_installed": false,
+    "windows_host_tpm": "UNKNOWN; not queried",
+    "tpm_operations": 0
+  },
+  "anchor_contract": {
+    "storage": "trusted test parent memory only",
+    "capture": "explicit test enrollment; not authenticated production bootstrap",
+    "advance": "explicit full-history prefix-preserving acknowledgement; not administrative authentication",
+    "guard_integration": "same loaded Registry Snapshot used for guard and Verifier restoration",
+    "survives_restart": false,
+    "mandatory_for_legacy_api": false
+  },
+  "new_files": [
+    "examples/support/mock_rollback_guard.rs",
+    "tests/mock_rollback_guard.rs",
+    "scripts/test_mock_rollback_guard.py",
+    "docs/cdk-readonly-registry-rollback-hardening-2026-11-08.md",
+    "docs/cdk-readonly-registry-rollback-hardening-results-2026-11-08.json"
+  ],
+  "changed_existing": [
+    "examples/support/persistent_mock_registry.rs",
+    "examples/support/audited_observation_save.rs"
+  ],
+  "implementation_hashes": {
+    "examples/support/mock_rollback_guard.rs": "ac1412d243f9f92fd5ca4dc10df936ce0fbd1e713dd03cbc8a3c0149ba84f5aa",
+    "tests/mock_rollback_guard.rs": "366614b9123bc778233e1bd52a3cda57e21c978214f25c8068cbefa1ed932f45",
+    "scripts/test_mock_rollback_guard.py": "a3204196b00d378b80eb0a603ec874938b06bb20099f96950814d2061f4c63dc",
+    "examples/support/persistent_mock_registry.rs": "f9c862a73122b711a64d72cb0f244808461e4cdb39b21ef2ad3b4bd84231ec11",
+    "examples/support/audited_observation_save.rs": "951be1b514b8bc37ee279c2584ab05a0c1dd3a1ef0093b8b7163b4b22aa4208e"
+  },
+  "preservation": {
+    "baseline_files": 355,
+    "intentional_existing_modifications": 2,
+    "unchanged_existing": 353,
+    "unrelated_changes": 0
+  },
+  "safety": {
+    "devnet_rpc_http_requests": 0,
+    "public_document_browsing": true,
+    "offline_test_external_communications": 0,
+    "production_service_operations": 0,
+    "credentials_signing_private_key_usage": 0,
+    "production_config_changes": 0,
+    "commits_pushes_notion_writes": 0,
+    "production_use_allowed": false
+  },
+  "next_task": {
+    "scope": "Select and agree owner/protection boundary for a fresh monotonic head outside Registry+witness rollback scope",
+    "estimate": "0.5-1 person-day evidence/contract review; offline adapter/negative fixtures1-2 person-days after agreement; total production qualification UNKNOWN"
+  }
+}

@@ -27,6 +27,7 @@ pub enum AccountError {
     DataLimit,
     ResponseTooLarge { limit: usize },
     MethodNotAllowed,
+    RequestLimit,
     InvalidRpcEnvelope,
     UnsupportedContentEncoding,
     Redirect { status: u16 },

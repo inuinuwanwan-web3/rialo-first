@@ -1,0 +1,288 @@
+{
+  "assessment": "PASS (offline scope only)",
+  "isolation": {
+    "mechanism": "Linux seccomp",
+    "denied_syscalls": [
+      "socket",
+      "connect",
+      "bind",
+      "listen",
+      "accept",
+      "accept4",
+      "io_uring_setup",
+      "io_uring_enter",
+      "io_uring_register"
+    ],
+    "socket_probes": "IPv4/IPv6/Unix EPERM",
+    "socketpair_policy": "anonymous AF_UNIX local IPC only",
+    "verified": true
+  },
+  "new_passed": 32,
+  "new_failed": 0,
+  "existing_passed": 302,
+  "existing_failed": 0,
+  "total_passed": 334,
+  "total_failed": 0,
+  "production_use_allowed": false,
+  "real_authentication_verified": false,
+  "devnet_requests": 0,
+  "new_case_names": [
+    "address_mismatch",
+    "audit_failure_never_success",
+    "authentication_failure",
+    "authentication_unknown",
+    "duplicate_input_not_forwarded",
+    "duplicate_registration",
+    "duplicate_registration_fields",
+    "empty_registry_denies_and_audits",
+    "expected_address_mismatch",
+    "expired",
+    "forged_policy",
+    "freshness_boundary",
+    "freshness_recomputed_on_reuse",
+    "future",
+    "invalid_clock",
+    "invalid_registration",
+    "malformed",
+    "method_mismatch",
+    "network_mismatch",
+    "old_revision",
+    "oversized_registration",
+    "pre_epoch_time_rejected",
+    "revoke_requires_monotonic_revision",
+    "revoked_even_with_new_revision",
+    "self_claim_and_hash_do_not_authenticate",
+    "stale",
+    "successful_pipeline_and_separate_guarantees",
+    "tampered",
+    "unknown_freshness",
+    "unknown_revocation",
+    "unknown_source",
+    "validity_boundary"
+  ],
+  "existing_result": {
+    "assessment": "PASS for offline Mock implementation",
+    "scope": "OFFLINE_MOCK_ONLY; official real-source authentication UNKNOWN",
+    "isolation": {
+      "mechanism": "Linux seccomp",
+      "denied_syscalls": [
+        "socket",
+        "connect",
+        "bind",
+        "listen",
+        "accept",
+        "accept4",
+        "io_uring_setup",
+        "io_uring_enter",
+        "io_uring_register"
+      ],
+      "socket_probes": "IPv4/IPv6/Unix EPERM",
+      "socketpair_policy": "anonymous AF_UNIX local IPC only",
+      "verified": true
+    },
+    "new_unit_passed": 22,
+    "new_unit_failed": 0,
+    "ignored_child_driver": 1,
+    "new_cli_passed": 16,
+    "new_cli_failed": 0,
+    "cases": [
+      {
+        "case": "normal_mock_source",
+        "result": "PASS",
+        "status": "complete",
+        "reason": "analysis_and_audit_complete",
+        "mock_authentication": "SIMULATED_SUCCESS",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "duplicate_input",
+        "result": "PASS",
+        "status": "rejected",
+        "reason": "input_already_attempted",
+        "mock_authentication": "SIMULATED_SUCCESS",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "newer_synthetic_observation",
+        "result": "PASS",
+        "status": "complete",
+        "reason": "analysis_and_audit_complete",
+        "mock_authentication": "SIMULATED_SUCCESS",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "unregistered_source",
+        "result": "PASS",
+        "status": "rejected",
+        "reason": "mock_source_unregistered",
+        "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "authentication_failed",
+        "result": "PASS",
+        "status": "rejected",
+        "reason": "mock_authentication_failed",
+        "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "authentication_unknown",
+        "result": "PASS",
+        "status": "rejected",
+        "reason": "mock_authentication_unknown",
+        "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "tampered",
+        "result": "PASS",
+        "status": "rejected",
+        "reason": "mock_payload_binding_mismatch",
+        "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "malformed",
+        "result": "PASS",
+        "status": "rejected",
+        "reason": "invalid_json",
+        "mock_authentication": "SIMULATED_SUCCESS",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "unknown_freshness",
+        "result": "PASS",
+        "status": "rejected",
+        "reason": "not_completed_observation",
+        "mock_authentication": "SIMULATED_SUCCESS",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "self_claim_not_authentication",
+        "result": "PASS",
+        "status": "rejected",
+        "reason": "mock_authentication_failed",
+        "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "stale",
+        "result": "PASS",
+        "status": "rejected",
+        "reason": "age_limit_exceeded",
+        "mock_authentication": "SIMULATED_SUCCESS",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "future_time",
+        "result": "PASS",
+        "status": "rejected",
+        "reason": "future_timestamp",
+        "mock_authentication": "SIMULATED_SUCCESS",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "expired_policy",
+        "result": "PASS",
+        "status": "rejected",
+        "reason": "mock_policy_expired",
+        "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "unknown_scenario",
+        "result": "PASS",
+        "status": "rejected",
+        "reason": "invalid_arguments",
+        "mock_authentication": null,
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "invalid_clock",
+        "result": "PASS",
+        "status": "rejected",
+        "reason": "mock_invalid_evaluation_time",
+        "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+        "real_authentication_verified": false,
+        "production_use_allowed": false
+      },
+      {
+        "case": "missing_arguments",
+        "result": "PASS",
+        "status": "rejected",
+        "production_use_allowed": false
+      }
+    ],
+    "existing_passed": 264,
+    "existing_failed": 0,
+    "new_controlled_child_kills": 1,
+    "existing_controlled_child_kills": 10,
+    "new_rpc_http": 0,
+    "production_service_operations": 0,
+    "real_authentication_verified": false,
+    "production_use_allowed": false,
+    "trust_scope": "Compiled test source registry and typed simulated peer outcome separate from JSON; no real proof verification, key material, network transport or production registry."
+  },
+  "date": "2026-11-08",
+  "scope": "OFFLINE_MOCK_ONLY",
+  "source_authentication": "UNVERIFIED",
+  "production_connectable": false,
+  "changed_existing": [
+    "examples/support/mock_source_adapter.rs",
+    "examples/support/audited_observation_save.rs"
+  ],
+  "added_files": [
+    "examples/support/offline_source_verifier.rs",
+    "tests/offline_source_verifier.rs",
+    "scripts/test_offline_source_verifier.py",
+    "docs/cdk-readonly-offline-source-verifier-2026-11-08.md",
+    "docs/cdk-readonly-offline-source-verifier-results-2026-11-08.json"
+  ],
+  "implementation_hashes": {
+    "examples/support/offline_source_verifier.rs": "2a23c243ca3fad9192cd297c1d8aebf3cc28ecc39ce9b979afed37fdac4dda87",
+    "tests/offline_source_verifier.rs": "c92fd2694024fdcafba13a1f4147cf56c7ea36da2397b646ee606ec3b96cc975",
+    "scripts/test_offline_source_verifier.py": "f4c75c75743eb9f636a0c498d2daa0d3c147cf92f609f1d836257e2f2a7d3699",
+    "examples/support/mock_source_adapter.rs": "bc5ed020bf19566d82e9f1847fc3cc9dc1d0a26ab7e6275b41be300a7d02fc58",
+    "examples/support/audited_observation_save.rs": "7a1ce50cc8680f9c81d689b71a7af05b5799fe469328faf96d19bd4eadbe6f6e"
+  },
+  "baseline_files": 345,
+  "unrelated_existing_hash_changes": 0,
+  "registry_scope": "process-local; exact compiled fixture only; no persistent revocation or management-event audit",
+  "development_fixes": {
+    "compile_type_error": 1,
+    "initial_new_test_failures": 7,
+    "audit_fixed_reason_normalization": 6,
+    "pre_epoch_expectation": 1,
+    "final_failures": 0
+  },
+  "network_and_services": {
+    "rpc_http_requests": 0,
+    "production_service_operations": 0,
+    "configuration_changes": 0,
+    "commits_pushes_notion_writes": 0
+  },
+  "next_task": "Persistent offline Mock registry and management-event audit; 1-2 person-days estimated",
+  "unknown_production_requirements": [
+    "canonical HTTPS endpoint and peer authentication",
+    "official proof and ledger identity",
+    "persistent authorized registry and revocation antirollback",
+    "trusted clock and max-age",
+    "actual producer-consumer contract",
+    "audit anchor retention recovery and long-running qualification"
+  ]
+}

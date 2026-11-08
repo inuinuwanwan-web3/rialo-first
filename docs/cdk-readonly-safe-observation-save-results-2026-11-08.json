@@ -1,0 +1,240 @@
+{
+  "assessment": "PASS",
+  "scope": "Offline synthetic CLI-output capture, atomic saving and existing wrapper/consumer integration only",
+  "isolation": {
+    "mechanism": "Linux seccomp",
+    "denied_syscalls": [
+      "socket",
+      "connect",
+      "bind",
+      "listen",
+      "accept",
+      "accept4",
+      "io_uring_setup",
+      "io_uring_enter",
+      "io_uring_register"
+    ],
+    "socket_probes": "IPv4/IPv6/Unix EPERM",
+    "socketpair_policy": "anonymous AF_UNIX local IPC only",
+    "verified": true
+  },
+  "new_save_unit_passed": 27,
+  "new_save_unit_failed": 0,
+  "new_save_cli_passed": 13,
+  "new_save_cli_failed": 0,
+  "cases": [
+    {
+      "case": "first_atomic_save_analysis",
+      "result": "PASS",
+      "exit": 0,
+      "status": "analyzed",
+      "reason": "all_offline_fixture_checks_passed",
+      "consumer_invoked": true
+    },
+    {
+      "case": "duplicate_separate_process",
+      "result": "PASS",
+      "exit": 3,
+      "status": "duplicate_skipped",
+      "reason": "identical_committed_fixture",
+      "consumer_invoked": false
+    },
+    {
+      "case": "malformed_preserves_committed",
+      "result": "PASS",
+      "exit": 2,
+      "status": "rejected",
+      "reason": "invalid_json",
+      "consumer_invoked": false
+    },
+    {
+      "case": "oversize_preserves_committed",
+      "result": "PASS",
+      "exit": 2,
+      "status": "rejected",
+      "reason": "file_size_limit",
+      "consumer_invoked": false
+    },
+    {
+      "case": "stale_preserves_committed",
+      "result": "PASS",
+      "exit": 2,
+      "status": "rejected",
+      "reason": "gate_denied",
+      "consumer_invoked": false
+    },
+    {
+      "case": "future_preserves_committed",
+      "result": "PASS",
+      "exit": 2,
+      "status": "rejected",
+      "reason": "gate_denied",
+      "consumer_invoked": false
+    },
+    {
+      "case": "unknown_source",
+      "result": "PASS",
+      "exit": 2,
+      "status": "rejected",
+      "reason": "invalid_observation_source",
+      "consumer_invoked": false
+    },
+    {
+      "case": "wrong_address",
+      "result": "PASS",
+      "exit": 2,
+      "status": "rejected",
+      "reason": "target_mismatch",
+      "consumer_invoked": false
+    },
+    {
+      "case": "wrong_network",
+      "result": "PASS",
+      "exit": 2,
+      "status": "rejected",
+      "reason": "invalid_observation_source",
+      "consumer_invoked": false
+    },
+    {
+      "case": "sha_mismatch",
+      "result": "PASS",
+      "exit": 2,
+      "status": "rejected",
+      "reason": "integrity_mismatch",
+      "consumer_invoked": false
+    },
+    {
+      "case": "newer_fixture_update",
+      "result": "PASS",
+      "exit": 0,
+      "status": "analyzed",
+      "reason": "all_offline_fixture_checks_passed",
+      "consumer_invoked": true
+    },
+    {
+      "case": "rollback_preserves_newer",
+      "result": "PASS",
+      "exit": 2,
+      "status": "rejected",
+      "reason": "older_observation_rejected",
+      "consumer_invoked": false
+    },
+    {
+      "case": "second_fixture_duplicate",
+      "result": "PASS",
+      "exit": 3,
+      "status": "duplicate_skipped",
+      "reason": "identical_committed_fixture",
+      "consumer_invoked": false
+    }
+  ],
+  "existing_wrapper_unit_passed": 22,
+  "existing_wrapper_cli_passed": 16,
+  "existing_contract_passed": 13,
+  "existing_e2e_passed": 16,
+  "existing_regression_passed": 118,
+  "all_failed": 0,
+  "network_communications": 0,
+  "production_service_changes": 0,
+  "dedup_limit": "Committed bytes skip repeated automatic analysis. Crash between commit and analysis can omit analysis; no exactly-once guarantee or automatic retry.",
+  "post_commit_failure": "After rename, durability uncertainty leaves a complete validated old/new state; never attempts unsafe rollback and invokes no consumer.",
+  "production_authentication": "UNVERIFIED; only two pinned synthetic fixture policies supported.",
+  "date": "2026-11-08",
+  "files": {
+    "added": [
+      "examples/cdk_save_observation.rs",
+      "examples/support/safe_observation_save.rs",
+      "tests/safe_observation_save.rs",
+      "tests/fixtures/trusted_sources/synthetic-v2.json",
+      "scripts/test_safe_observation_save.py",
+      "docs/cdk-readonly-safe-observation-save-2026-11-08.md",
+      "docs/cdk-readonly-safe-observation-save-results-2026-11-08.json"
+    ],
+    "modified": [
+      "examples/support/gated_report_analysis.rs"
+    ]
+  },
+  "implementation": {
+    "entrypoint": "examples/cdk_save_observation.rs:5",
+    "safe_save": "examples/support/safe_observation_save.rs:143",
+    "publication": "examples/support/safe_observation_save.rs:204",
+    "shared_validation": "examples/support/gated_report_analysis.rs:178",
+    "policy_registry": "examples/support/gated_report_analysis.rs:225",
+    "reuse": "Extracted pre-consumer fixture validation from existing wrapper and registered synthetic-v2. Existing report_analysis/analyze logic unchanged. Journal atomic protocol reviewed/reused conceptually; its private routines and distinct journal envelope cannot store common JSON directly.",
+    "destination": "Explicit absolute destination ending observation.json in pre-existing dedicated 0700 owned directory, containing only observation.json/.observation.lock/.observation.pending. No default production directory or automatic parent creation.",
+    "symlink_protection": "Linux no-follow directory-fd walk rooted at /; /proc/self/fd anchored child operations; O_NOFOLLOW file opens; uid/mode/nlink/type/inode checks; directory and lock identity recheck before rename.",
+    "commit": "try_lock -> validate old snapshot/policy/order -> create_new0600 pending -> bounded write -> fsync -> readback equality -> atomic rename -> directory fsync -> read committed bytes -> existing wrapper/analyzer",
+    "failure": "Pre-rename errors preserve old observation and clean only this invocation staging. Existing pending refuses until explicit recovery. Post-rename fsync uncertainty stops without consumer or unsafe rollback.",
+    "duplicate": "Exact committed fixture bytes skip automatic consumer; older observation time rejects rollback. Scope is this save entrypoint and two compiled fixtures, not global/exactly-once consumer idempotency.",
+    "acquisition": "No RPC or actual producer process launched. Tests feed saved synthetic fixture bytes as simulated CLI stdout."
+  },
+  "source_trust": {
+    "state": "UNVERIFIED",
+    "production_use_allowed": false,
+    "accepted_policies": [
+      "synthetic-v1",
+      "synthetic-v2"
+    ],
+    "registration_scope": "explicit repository synthetic fixtures only; actual source authentication is not implemented",
+    "metadata": [
+      "producer_id",
+      "source kind/endpoint/method/transport",
+      "observation completion time",
+      "declared network",
+      "target address",
+      "validation_scope",
+      "policy_id",
+      "sha256"
+    ],
+    "receipt": "Output provenance/decision JSON; raw saved report stays common JSON unchanged. No production credentials or authenticated persistent receipt created.",
+    "not_authentication": "Neither SHA256 nor self-declared metadata authenticates acquisition origin."
+  },
+  "tests": {
+    "new_unit_passed": 27,
+    "new_unit_failed": 0,
+    "new_cli_passed": 13,
+    "new_cli_failed": 0,
+    "new_total_passed": 40,
+    "existing_total_passed": 185,
+    "existing_failed": 0,
+    "final_total_passed": 225,
+    "final_failed": 0,
+    "development_fix": "During committed-byte return-type change a compile-time bool/Option mismatch was corrected before final tests; no final test failures."
+  },
+  "preservation": {
+    "unchanged_existing_files": 320,
+    "only_authorized_existing_change": "examples/support/gated_report_analysis.rs",
+    "original_fixture_and_existing_data_unchanged": true,
+    "existing_uncommitted_status_preserved": true
+  },
+  "safety": {
+    "new_rpc_http": 0,
+    "production_agent_connection": 0,
+    "agp_telegram_services_operations": 0,
+    "production_settings_changed": 0,
+    "wallet_sign_transfer_private_key": 0,
+    "github_notion_writes": 0,
+    "new_production_authentication_credentials": 0,
+    "new_dependency_downloads": 0
+  },
+  "platform": "Linux with procfs, standard library locking/fsync/rename; dependencies already cached, Cargo --offline --locked",
+  "limitations": [
+    "Test policies only; production producer authentication/trust ownership not implemented.",
+    "No scheduler or live acquisition; caller-supplied now/max-age are not production SLO/clock proof.",
+    "Commit and downstream analysis are not one transaction: crash after commit may omit analysis, repeats skip automatically. No exactly-once guarantee.",
+    "After rename, durability may be uncertain on sync failure; a complete validated state is retained and no automatic rollback/retry performed.",
+    "Dedicated private directories mitigate other-UID attacks. Malicious same-UID interference, real power loss, cross-observation analysis completion ordering and long-running operation are not qualified.",
+    "No production recovery procedure or authenticated durable provenance receipt store; pending leftovers refuse automatic continuation."
+  ],
+  "next_priority": "Agree producer identity, authenticated acquisition boundary, receipt ownership and explicit recovery/idempotency contract before expanding fixture policies or connecting production.",
+  "production_ready": false,
+  "account_investigation": "PAUSED_UNKNOWN unchanged",
+  "source_hashes": {
+    "examples/cdk_save_observation.rs": "2b4ab5c93349de27ab6bea70c8d58ef634c60dc322f7d03aa54f257180080c59",
+    "examples/support/safe_observation_save.rs": "a13a8298d0b19405eb8a7266b551e3d1aee62c1f764fb2ffa1e3a91372c1f478",
+    "tests/safe_observation_save.rs": "99374c62e49c07af60356b91052a7dd98835786f42c358e26e731350d4d5691e",
+    "tests/fixtures/trusted_sources/synthetic-v2.json": "cd22fee541adefd1e78c2763751f02e84e1afadc62c724f861f82c18cabad904",
+    "scripts/test_safe_observation_save.py": "fe36f92f111dbe2c6de5a1cc191298e2a9f5c99019b4c7faa0d3684b289eba8c",
+    "examples/support/gated_report_analysis.rs": "0a6c4f742e7ed6f6b657e12f0459ca01fcaa0be58204ec8ba907818c3db9416c"
+  }
+}

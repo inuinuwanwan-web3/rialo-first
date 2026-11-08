@@ -1,0 +1,409 @@
+{
+  "assessment": "PARTIAL",
+  "scope": "OFFLINE_MOCK_ONLY; official real-source authentication UNKNOWN",
+  "isolation": {
+    "mechanism": "Linux seccomp",
+    "denied_syscalls": [
+      "socket",
+      "connect",
+      "bind",
+      "listen",
+      "accept",
+      "accept4",
+      "io_uring_setup",
+      "io_uring_enter",
+      "io_uring_register"
+    ],
+    "socket_probes": "IPv4/IPv6/Unix EPERM",
+    "socketpair_policy": "anonymous AF_UNIX local IPC only",
+    "verified": true
+  },
+  "new_unit_passed": 22,
+  "new_unit_failed": 0,
+  "ignored_child_driver": 1,
+  "new_cli_passed": 16,
+  "new_cli_failed": 0,
+  "cases": [
+    {
+      "case": "normal_mock_source",
+      "result": "PASS",
+      "status": "complete",
+      "reason": "analysis_and_audit_complete",
+      "mock_authentication": "SIMULATED_SUCCESS",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "duplicate_input",
+      "result": "PASS",
+      "status": "rejected",
+      "reason": "input_already_attempted",
+      "mock_authentication": "SIMULATED_SUCCESS",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "newer_synthetic_observation",
+      "result": "PASS",
+      "status": "complete",
+      "reason": "analysis_and_audit_complete",
+      "mock_authentication": "SIMULATED_SUCCESS",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "unregistered_source",
+      "result": "PASS",
+      "status": "rejected",
+      "reason": "mock_source_unregistered",
+      "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "authentication_failed",
+      "result": "PASS",
+      "status": "rejected",
+      "reason": "mock_authentication_failed",
+      "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "authentication_unknown",
+      "result": "PASS",
+      "status": "rejected",
+      "reason": "mock_authentication_unknown",
+      "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "tampered",
+      "result": "PASS",
+      "status": "rejected",
+      "reason": "mock_payload_binding_mismatch",
+      "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "malformed",
+      "result": "PASS",
+      "status": "rejected",
+      "reason": "invalid_json",
+      "mock_authentication": "SIMULATED_SUCCESS",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "unknown_freshness",
+      "result": "PASS",
+      "status": "rejected",
+      "reason": "not_completed_observation",
+      "mock_authentication": "SIMULATED_SUCCESS",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "self_claim_not_authentication",
+      "result": "PASS",
+      "status": "rejected",
+      "reason": "mock_authentication_failed",
+      "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "stale",
+      "result": "PASS",
+      "status": "rejected",
+      "reason": "age_limit_exceeded",
+      "mock_authentication": "SIMULATED_SUCCESS",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "future_time",
+      "result": "PASS",
+      "status": "rejected",
+      "reason": "future_timestamp",
+      "mock_authentication": "SIMULATED_SUCCESS",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "expired_policy",
+      "result": "PASS",
+      "status": "rejected",
+      "reason": "mock_policy_expired",
+      "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "unknown_scenario",
+      "result": "PASS",
+      "status": "rejected",
+      "reason": "invalid_arguments",
+      "mock_authentication": null,
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "invalid_clock",
+      "result": "PASS",
+      "status": "rejected",
+      "reason": "mock_invalid_evaluation_time",
+      "mock_authentication": "SIMULATED_FAILURE_OR_UNKNOWN",
+      "real_authentication_verified": false,
+      "production_use_allowed": false
+    },
+    {
+      "case": "missing_arguments",
+      "result": "PASS",
+      "status": "rejected",
+      "production_use_allowed": false
+    }
+  ],
+  "existing_passed": 264,
+  "existing_failed": 0,
+  "new_controlled_child_kills": 1,
+  "existing_controlled_child_kills": 10,
+  "new_rpc_http": 0,
+  "production_service_operations": 0,
+  "real_authentication_verified": false,
+  "production_use_allowed": false,
+  "trust_scope": "Compiled test source registry and typed simulated peer outcome separate from JSON; no real proof verification, key material, network transport or production registry.",
+  "date": "2026-11-08",
+  "implementation_assessment": "PASS for offline Mock Adapter",
+  "official_spec_findings": [
+    {
+      "item": "ローカルの接続方式",
+      "status": "VERIFIED local configuration only",
+      "finding": "SDK URL_DEVNETはhttp://devnet.rialo.io:4100、既存bounded経路はgetAccountInfo固定。この日現在の公式サービス提供状況を再確認したわけではない。",
+      "evidence": [
+        "target/debug/build/rialo-cdk-13f613af066df994/out/url_constants.rs:8",
+        "src/bounded_http.rs:17",
+        "src/bounded_http.rs:84"
+      ]
+    },
+    {
+      "item": "TLS/HTTPSクライアント機能",
+      "status": "VERIFIED SDK code",
+      "finding": "固定SDK0.18.1 HttpRpcClient::new_with_configはTLS certificate設定を扱う。これはDevNet HTTPS endpointの現在の公式サポート証明ではない。invalid certificate許可は今回使用/変更していない。",
+      "evidence": [
+        "/home/pc/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rialo-cdk-0.18.1/src/rpc/client.rs:277"
+      ]
+    },
+    {
+      "item": "DevNet公式HTTPS/認証付きRPC提供",
+      "status": "UNKNOWN",
+      "finding": "手元資料に現行公式endpoint・認証方式・trust anchorの確定仕様なし。外部照会は行わない。",
+      "evidence": [
+        "docs/cdk-readonly-real-source-connection-conditions-2026-11-08.md:21"
+      ]
+    },
+    {
+      "item": "公式の真正性確認手段",
+      "status": "UNKNOWN",
+      "finding": "実producer/peer proof・認証済みreceiptの公式検証手段が今回ローカル資料では確定しない。HTTP200/JSON/hash/account.ownerで代用しない。",
+      "evidence": [
+        "docs/cdk-readonly-real-source-connection-conditions-2026-11-08.md:23"
+      ]
+    },
+    {
+      "item": "producer/保存/consumer接続",
+      "status": "VERIFIED fixture path; production MISSING/UNKNOWN",
+      "finding": "実producerはstdout生成まで。保存/解析は既存合成policyで接続済み。実producerから認証済み受渡し、実consumer owner/callsiteは未特定。",
+      "evidence": [
+        "src/bin/devnet_account.rs:110",
+        "src/readonly_report/observation.rs:27",
+        "examples/support/gated_report_analysis.rs:178"
+      ]
+    }
+  ],
+  "source_refs": {
+    "mock_producer": "examples/support/mock_source_adapter.rs:49",
+    "registry": "examples/support/mock_source_adapter.rs:122",
+    "update_revoke": "examples/support/mock_source_adapter.rs:136",
+    "authorize": "examples/support/mock_source_adapter.rs:144",
+    "pipeline": "examples/support/mock_source_adapter.rs:209",
+    "mock_audit_context": "examples/support/audited_observation_save.rs:228",
+    "audit_reject": "examples/support/audited_observation_save.rs:424",
+    "cli": "examples/cdk_mock_source_adapter.rs:4",
+    "unit": "tests/mock_source_adapter.rs:1",
+    "policy": "tests/fixtures/mock_source/mock-provider-v1.json:1",
+    "sdk_tls": "/home/pc/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rialo-cdk-0.18.1/src/rpc/client.rs:277",
+    "sdk_url": "target/debug/build/rialo-cdk-13f613af066df994/out/url_constants.rs:8",
+    "producer": "src/bin/devnet_account.rs:110",
+    "metadata": "src/readonly_report/observation.rs:27"
+  },
+  "trust_contract": [
+    {
+      "condition": "取得元識別",
+      "state": "Mock実装／本番仕様待ち",
+      "rule": "source_idと登録policy ID/revision、network/method/targetを対応させる。自己申告JSONをidentity proofにしない。",
+      "evidence": "examples/support/mock_source_adapter.rs:144"
+    },
+    {
+      "condition": "認証方式",
+      "state": "模擬のみ／実方式UNKNOWN",
+      "rule": "型付き模擬peer結果とpayload/time/metadata bindingをJSON外で与える。実TLS/証明書/署名/credentials検証はしていない。",
+      "evidence": "examples/support/mock_source_adapter.rs:144"
+    },
+    {
+      "condition": "登録",
+      "state": "明示fixtureのみ／本番未実装",
+      "rule": "compiled mock-provider-v1.jsonだけを登録。実registryのowner・trust anchor・審査/認証された配布は外部仕様が必要。",
+      "evidence": "examples/support/mock_source_adapter.rs:122"
+    },
+    {
+      "condition": "更新・失効",
+      "state": "Mock memory実装／本番未実装",
+      "rule": "revision単調増加、失効、古いevidence version拒否、有効期間を検査。CLI再起動をまたぐ実registry永続化/権限制御/antirollbackは未実装。",
+      "evidence": "examples/support/mock_source_adapter.rs:136"
+    },
+    {
+      "condition": "取得時刻と鮮度",
+      "state": "既存実装／時計認証未検証",
+      "rule": "観測完了時刻を模擬evidenceとbindし、明示now/max-ageで再評価。保存/監査日時を代用しない。",
+      "evidence": "examples/support/observation_freshness.rs:50"
+    },
+    {
+      "condition": "改ざん検出",
+      "state": "Mock bindingとfixture整合性実装",
+      "rule": "producerの未改変bytesに結び付く模擬evidenceとhashを比較し、既存固定fixture/source/shapeも検証。hash自体に認証能力はない。",
+      "evidence": "examples/support/mock_source_adapter.rs:144"
+    },
+    {
+      "condition": "取得元不明",
+      "state": "拒否実装",
+      "rule": "未登録source、失効、未知auth結果、期限切れ、policy revision不一致、metadata/data binding不一致はauditで拒否しconsumerを呼ばない。",
+      "evidence": "examples/support/audited_observation_save.rs:424"
+    },
+    {
+      "condition": "認証失敗時",
+      "state": "拒否実装／本番未接続",
+      "rule": "MOCK_FAILEDとしてdurable拒否監査。HTTP200、JSON内authenticated=trueで上書きしない。production_use_allowedは常にfalse。",
+      "evidence": "examples/support/mock_source_adapter.rs:209"
+    },
+    {
+      "condition": "監査",
+      "state": "既存拡張",
+      "rule": "mock_source_id/mock_policy_revision/mock_authenticationをnullable専用項目へ保存。source_authenticationは常にUNVERIFIED。任意provider messageは記録しない。",
+      "evidence": "examples/support/audited_observation_save.rs:228"
+    },
+    {
+      "condition": "consumer許可",
+      "state": "合成scopeのみ実装",
+      "rule": "模擬auth通過に加え既存schema/target/source/freshness/hash・安全保存/監査/重複判定が合格した同一snapshotだけを既存analysisへ渡す。実production許可は別で未成立。",
+      "evidence": "examples/support/mock_source_adapter.rs:209"
+    }
+  ],
+  "mock_architecture": {
+    "producer": "Compiled synthetic-1/2 reports; no input URL/client/server/proxy or external commands",
+    "evidence": "Private Rust Acquisition carries typed simulated peer verdict separately from payload; not deserialized from report self-claims",
+    "registry": "Explicit test fixture source ID, revision, validity period and permitted data policies; updates/revocation in memory only",
+    "admission": "Existing auditor gains optional mock-only precheck context and normalized static denial codes; prior APIs default None",
+    "data_path": "Mock producer -> identify/simulated-auth/binding -> existing audit+format/freshness/policy -> safe save -> wrapper/analyze -> durable final audit",
+    "default_real_flags": {
+      "real_authentication_verified": false,
+      "source_authentication": "UNVERIFIED",
+      "production_use_allowed": false
+    },
+    "not_a_security_proof": "Typed mock verdict and unkeyed binding simulate a protocol only. They are not cryptographic authentication or real DevNet evidence."
+  },
+  "audit_compatibility": {
+    "new_optional_fields": [
+      "mock_authentication",
+      "mock_source_id",
+      "mock_policy_revision"
+    ],
+    "permitted_mock_values": [
+      "MOCK_PASSED",
+      "MOCK_FAILED",
+      null
+    ],
+    "legacy_records": "Missing nullable fields remain readable; no existing stored audit modified in this task.",
+    "reason_safety": "Static allowed mock denial codes only; no raw provider messages/credentials written.",
+    "existing_analysis_changed": false
+  },
+  "files": {
+    "added": [
+      "examples/cdk_mock_source_adapter.rs",
+      "examples/support/mock_source_adapter.rs",
+      "tests/mock_source_adapter.rs",
+      "tests/fixtures/mock_source/mock-provider-v1.json",
+      "scripts/test_mock_source_adapter.py",
+      "docs/cdk-readonly-mock-source-adapter-2026-11-08.md",
+      "docs/cdk-readonly-mock-source-adapter-results-2026-11-08.json"
+    ],
+    "modified": [
+      "examples/support/audited_observation_save.rs"
+    ]
+  },
+  "test_totals": {
+    "new_unit_success": 22,
+    "new_cli_success": 16,
+    "new_total_success": 38,
+    "new_failed": 0,
+    "existing_success": 264,
+    "existing_failed": 0,
+    "total_success": 302,
+    "total_failed": 0,
+    "new_child_kill": 1,
+    "existing_child_kills": 10,
+    "ignored_new_child_driver": 1,
+    "child_driver_not_double_counted": true
+  },
+  "preservation": {
+    "unchanged_existing_files": 335,
+    "authorized_existing_change": "examples/support/audited_observation_save.rs",
+    "existing_real_data_and_audits_unchanged": true,
+    "unrelated_uncommitted_changes_preserved": true
+  },
+  "safety": {
+    "rpc_http": 0,
+    "wallet_sign_transfer_private_key": 0,
+    "production_agent_connection": 0,
+    "agp_telegram_latch_operations": 0,
+    "service_settings_changes": 0,
+    "github_notion_writes": 0,
+    "production_credentials_created_changed_registered": 0,
+    "new_external_dependencies": 0
+  },
+  "external_confirmation_needed": [
+    "Current officially supported DevNet HTTPS/authenticated endpoints, peer identity/certificate/trust material and client-vs-server authentication distinction.",
+    "Official acquisition evidence/receipt format, verifier and binding to method/network/ledger/address/payload/time; availability must not be assumed.",
+    "Trust registration/update/revocation authority, antirollback and authenticated distribution.",
+    "Producer clock/freshness semantics, actual producer and consumer owner/callsite, privacy/audit/retention contracts."
+  ],
+  "unverified": [
+    "Real DevNet source authentication/TLS service behavior",
+    "Durable production source registry/revocation and external audit anchoring",
+    "Operational clock/SLO/consumer bypass prevention",
+    "Live producer -> authenticated persistence -> real latest consumer",
+    "Long-term operation/manual uncertain-state resolution and archival"
+  ],
+  "next_priority": [
+    "Obtain authoritative specifications without assuming mock mechanisms are official, and assign producer/trust/consumer owners.",
+    "Agree source-proof and registration/revocation contracts before implementing real verification; keep production flags false.",
+    "Only after separate approval, plan live validation; no automatic follow-on requests."
+  ],
+  "estimates": {
+    "spec_and_contract_review": "0.5〜1人日（資料とownerが揃った後）",
+    "real_verification_adapter_initial_range": "方式確定後2〜5人日。外部仕様/認証材料待ち・実通信/本番運用検証は別。方式未確定につき再見積りが必要。",
+    "additional_mock_extension": "No new Mock functionality recommended absent a specific missing verification case."
+  },
+  "production_ready": false,
+  "account_investigation": "PAUSED_UNKNOWN unchanged",
+  "implementation_hashes": {
+    "examples/cdk_mock_source_adapter.rs": "5d4a7df7fd26cc40e571d5bfa6459d271a4464e3be708858ea15e5ea98e6857f",
+    "examples/support/mock_source_adapter.rs": "43b904425d04c2242c2190ce2e4d21969e1f9ce93bcb33210469f43f9142c1e9",
+    "tests/mock_source_adapter.rs": "90ad4da31c37f2162fb8e98710604302e9f50c8b644faf5e8f83eef3bbd4de8b",
+    "tests/fixtures/mock_source/mock-provider-v1.json": "e8d495476db3e72eb4e0855c8e316a9aa9d6faeed5c775de1ba87e03612adb5c",
+    "scripts/test_mock_source_adapter.py": "687466728ecc41ebecb969be878d47845a7182093258260597dfcb0ebd74ecd3",
+    "examples/support/audited_observation_save.rs": "d4855cc14d32e820f4274a5910adcd1d03449e08e15f5d36c70b93a12dbf0bc0"
+  }
+}

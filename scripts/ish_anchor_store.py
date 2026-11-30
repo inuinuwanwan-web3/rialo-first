@@ -115,8 +115,8 @@ def operate(root, operation, value=None):
                 raise StoreError("revision_not_increasing")
             write_pending(root, proposed)
             return proposed
-        if operation == "sign":
-            return sign_challenge(pin, *value)
+        if operation in ("sign", "sign-report"):
+            return sign_challenge(pin, *value, report=operation == "sign-report")
         raise StoreError("unknown_operation")
 
 
@@ -130,7 +130,7 @@ def challenge_checksum(nonce, expires_at):
     })).hexdigest()
 
 
-def sign_challenge(pin, nonce, expires_at, checksum):
+def sign_challenge(pin, nonce, expires_at, checksum, *, report=False):
     now = time.time()
     if not re.fullmatch("[0-9a-f]{64}", nonce) or not now < expires_at <= now + 600:
         raise StoreError("invalid_challenge")
@@ -154,7 +154,12 @@ def sign_challenge(pin, nonce, expires_at, checksum):
     ).stdout
     if not 8 <= len(signed) <= 72 or time.time() >= expires_at:
         raise StoreError("signature_unavailable")
-    return base64.b64encode(signed).decode("ascii")
+    encoded = base64.b64encode(signed).decode("ascii")
+    if report:
+        payload_hash = hashlib.sha256(message).hexdigest()
+        signature_hash = hashlib.sha256(signed).hexdigest()
+        return f"RIALO1 {payload_hash} {signature_hash} {encoded}"
+    return encoded
 
 
 def main():
@@ -164,20 +169,21 @@ def main():
     advance = commands.add_parser("advance-fixture")
     advance.add_argument("revision", type=int)
     advance.add_argument("sha256")
-    sign = commands.add_parser("sign")
-    sign.add_argument("nonce")
-    sign.add_argument("expires_at", type=int)
-    sign.add_argument("checksum")
+    for operation in ("sign", "sign-report"):
+        sign = commands.add_parser(operation)
+        sign.add_argument("nonce")
+        sign.add_argument("expires_at", type=int)
+        sign.add_argument("checksum")
     args = parser.parse_args()
     try:
         os.umask(0o077)
         value = None
         if args.operation == "advance-fixture":
             value = fixture_pin(args.revision, args.sha256)
-        elif args.operation == "sign":
+        elif args.operation in ("sign", "sign-report"):
             value = (args.nonce, args.expires_at, args.checksum)
         result = operate(ROOT, args.operation, value)
-        print(result if args.operation == "sign" else "fixture state: OK")
+        print(result if args.operation in ("sign", "sign-report") else "fixture state: OK")
         return 0
     except StoreError as error:
         print(f"fixture state: STOP ({error})")

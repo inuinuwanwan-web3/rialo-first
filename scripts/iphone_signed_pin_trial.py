@@ -1,7 +1,11 @@
 """Interactive offline signature round trip for the enrolled iPhone test key."""
 
 import argparse
+import base64
+import binascii
 import hashlib
+import hmac
+import re
 import shlex
 
 from b2_external_anchor import AnchorPin, ReadError, TrustedPinSource
@@ -35,12 +39,43 @@ def iphone_command(challenge):
     )
 
 
-def managed_command(challenge):
+def managed_command(challenge, *, report=False):
     checksum = challenge_checksum(challenge.nonce, challenge.expires_at)
+    operation = "sign-report" if report else "sign"
     return (
-        "python3 /root/anchor-test/ish_anchor_store.py sign "
+        f"python3 /root/anchor-test/ish_anchor_store.py {operation} "
         f"{challenge.nonce} {challenge.expires_at} {checksum}"
     )
+
+
+def parse_signature_report(line, challenge):
+    if len(line) > 240:
+        raise ReadError("signature_report_invalid")
+    fields = line.split()
+    if len(fields) != 4 or fields[0] != "RIALO1" or any(
+        re.fullmatch("[0-9a-f]{64}", digest) is None for digest in fields[1:3]
+    ):
+        raise ReadError("signature_report_invalid")
+    _, payload_hash, signature_hash, encoded = fields
+    try:
+        der = base64.b64decode(encoded, validate=True)
+    except (ValueError, binascii.Error):
+        raise ReadError("signature_report_invalid") from None
+    if not 8 <= len(der) <= 72:
+        raise ReadError("signature_report_invalid")
+    if not hmac.compare_digest(hashlib.sha256(der).hexdigest(), signature_hash):
+        raise ReadError("signature_transfer_mismatch")
+    expected = hashlib.sha256(signing_bytes(challenge, PIN)).hexdigest()
+    if not hmac.compare_digest(expected, payload_hash):
+        raise ReadError("signature_payload_mismatch")
+    return SignedPin(challenge, PIN, encoded)
+
+
+def exchange_report(challenge):
+    print("Paste the next line into iSH:", flush=True)
+    print(managed_command(challenge, report=True), flush=True)
+    line = input(f"Paste the entire RIALO1 line within {TRIAL_AGE_SECONDS} seconds: ")
+    return parse_signature_report(line, challenge)
 
 
 def exchange(challenge, *, managed=False):
